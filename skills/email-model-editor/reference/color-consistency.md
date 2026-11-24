@@ -1,8 +1,8 @@
 # Color consistency
 
-This is the shared color contract for native email creation and editing. Read it before
-planning colors or changing text markup, colors, backgrounds, or inserting text. The skill's
-workflow defines where to record the plan and how to rebuild or rerun its candidate.
+This is the shared color contract for email creation and editing. Read it before planning
+colors or changing text markup, colors, backgrounds, or inserting text. Record the plan with the
+email's plan in the conversation.
 
 ## Choose foreground/background pairs
 
@@ -35,9 +35,9 @@ a separate role, including existing anchor and nested inline styles.
 
 ## Keep native and inline colors consistent
 
-There is no universal inline-over-block precedence rule for a JSON write: how the editor applies
-a text block's `fontColor` to inline colors is listed under [Text color](editor-limitations.md#text-color).
-CSS specificity alone does not predict the persisted result.
+There is no universal inline-over-block precedence rule for a write: how the editor applies a
+text block's `fontColor` to inline colors is described in the editor behaviour of the
+`get_document_state_rules` rules. CSS specificity alone does not predict the saved result.
 
 For uniform-color text, explicitly supply the intended native `settings.fontColor` and remove
 or align conflicting inline `color` declarations in `content`, preserving unrelated markup,
@@ -54,23 +54,24 @@ mirror their light counterparts; `null` means no authored dark override. Enabled
 use `!important` to override ordinary inline colors. Do not invent block-level dark settings or
 promise that every email client will leave light-theme colors unchanged.
 
-## Check the completed candidate before upload
+## Check the result before the final screenshots
 
-Read the relevant nodes' full settings and content from the completed candidate, including any
-defaults added during building. Check the affected parent/theme backgrounds as well.
+Read the affected elements' full settings and content with `get_document_element_state`,
+including the defaults the server set on insert. Check the affected parent and theme backgrounds
+as well.
 
 - Check native/inline agreement for uniform-color text while preserving intentional multicolor
   and link treatments. Compare equivalent color values rather than raw spellings.
 - Check the selected foreground/background pairs, CTA fills, and authored dark overrides.
   Calculate contrast for known opaque solid pairs. Unknown or image-backed surfaces are not a
   passing static contrast check.
-- Resolve accidental contradictions in the workflow's source brief or mutation module before
-  upload. Schema validity and abbreviated inspection snippets do not establish color consistency
-  or readability; do not treat them as a color audit.
+- Fix accidental contradictions with `update` operations. A successful write and short
+  previews do not establish color consistency or readability; do not treat them as a color
+  audit.
 
-Evaluate every node in that scope, but save detailed audit rows in a task file. Print the
-checked counts, conflicts, unresolved surfaces and file path instead of every passing row.
-Report unresolved evidence explicitly; a compact result must not hide a failed or skipped check.
+Evaluate every element in that scope, but report only the checked counts, conflicts and
+unresolved surfaces, not every passing pair. Report unresolved evidence explicitly; a compact
+result must not hide a failed or skipped check.
 
 Keep this a local check scoped to the planned creation/rebuild or affected edit. It does not add
 remote reads, screenshots, or a full verification cycle to a focused edit. Preserve the

@@ -1,10 +1,9 @@
 # Reconstructing reference geometry
 
-For Exact image/HTML reconstruction, read this before writing the brief and use it again on
-the saved PNGs. Record the measurements and unresolved limitations in `sourceSummary`; no
-additional brief schema is needed. Measure the supplied source, not a resized tool thumbnail.
+For Exact image/HTML reconstruction, read this before writing the plan and use it again on
+the saved screenshots. Record the measurements and unresolved limitations in the plan. Measure the supplied source, not a resized tool thumbnail.
 Start from this request's reference. Do not search other thread directories for an earlier
-brief or reconstruction, or treat previous output as the original, unless the user explicitly
+plan or reconstruction, or treat previous output as the original, unless the user explicitly
 identifies it as a reference. Packaged generic examples may illustrate syntax, not supply
 unmeasured geometry.
 
@@ -13,7 +12,7 @@ unmeasured geometry.
 - Record each source image's actual pixel dimensions and the reference viewport/body width.
   For HTML, inspect explicit widths, padding, backgrounds, media queries, and vertical
   alignment; use computed values only when a renderer is available. Without source PNGs,
-  record CSS-derived layout as inferred rather than measured pixels and continue the brief.
+  record CSS-derived layout as inferred rather than measured pixels and continue the plan.
   For screenshots, measure the body edges and the section boundaries.
 - List each logical row in reading order, including its desktop columns and mobile order.
   Each repeated item must keep its image/title/description/CTA together. Use one structure
@@ -39,12 +38,12 @@ unmeasured geometry.
 
 ## Map measurements to native fields
 
-Do not rely on builder defaults to infer the source design. Read the native field definitions
-when a field is unfamiliar; use the smallest supported representation that preserves the
-visible relationship.
-The acquired shell is a persistence baseline, not a visual reference. Its button borders,
-heading alignment, and other defaults must not leak into a reconstruction. Copy any desired
-global settings from the actual source into the brief explicitly.
+Do not rely on insert defaults to infer the source design. Read the field definitions in the
+`get_document_state_rules` schema when a field is unfamiliar; use the smallest supported
+representation that preserves the visible relationship.
+The target's existing settings are not a visual reference. Its button borders, heading alignment
+and other defaults must not leak into a reconstruction. Set the desired general settings from the
+actual source explicitly.
 
 | Reference relationship | Native representation |
 | --- | --- |
@@ -62,7 +61,7 @@ global settings from the actual source into the brief explicitly.
 
 Sum insets through stripe, structure, container, and block. Adding the same gutter twice is a
 layout error. Never flatten native text/controls to an image just to match a screenshot.
-Check [Backgrounds](editor-limitations.md#backgrounds) in the editor limitations for background placement and
+Check the backgrounds note in the editor behaviour of the rules for background placement and
 sizing; verify the saved photo crop and text contrast against the source.
 
 For desktop two-column image/quote rows, check `structure.settings.responsiveMobile` in the
@@ -83,9 +82,9 @@ desktop and compare the saved section height with the source mobile image.
 Represent horizontal separators with a native border or a full-width text span with a one-pixel
 top border and a nonbreaking space. Repeated `━`/`─` characters form one unbreakable text run;
 they can expand the entire mobile email table and push other columns off-screen.
-Follow the [editor limitations](editor-limitations.md) for compiler overrides of mobile font
-sizes and column widths. Verify compact dividers and label/value rows in the saved mobile PNG,
-not just native JSON.
+Follow the editor behaviour in the rules for compiler overrides of mobile font sizes and column
+widths. Verify compact dividers and label/value rows on the saved mobile screenshot, not just in
+the element state.
 
 `responsiveMenu` controls stacking; it does not establish an interactive hamburger menu.
 Check the actual model capability for collapsed navigation. A static hamburger glyph with
@@ -94,7 +93,7 @@ difference instead of claiming a faithful mobile match.
 
 ## Verify the saved email by region
 
-Use the fresh saved model and PNGs from the same write. Remove preview UI/chrome only when its
+Use the structure and screenshots read after the same write. Remove preview UI/chrome only when its
 bounds are identified; preserve the email canvas. Compare at the same CSS/body scale without
 stretching either image to equal height. If source HTML and a working host renderer are
 available, render it at the saved preview's viewport width. If source rendering is unavailable,
@@ -110,9 +109,9 @@ emails too. Text or image counts, valid JSON, matching hashes, and a successful 
 establish layout fidelity. Font substitution can be disclosed independently; it does not
 justify a different topology, clipped image, missing label, or misplaced CTA.
 
-Keep a short `layout-review.md` beside the preview files: region, source measurement, saved
-measurement, inspected crop paths, pass/defect/unverified, and remaining cause. Fix every
-observed repairable layout defect on the same draft and inspect fresh desktop/mobile PNGs.
+Keep a short review per region: source measurement, saved measurement, pass/defect/unverified,
+and remaining cause. Fix every
+observed repairable layout defect on the same draft and inspect fresh desktop/mobile screenshots.
 Report persistence and visual fidelity separately in the final result. If a defect remains,
 say `saved, visual defects unresolved` and identify it. A claimed model limitation requires
 a concrete missing field or rejected minimal change with read-back evidence, not a failed

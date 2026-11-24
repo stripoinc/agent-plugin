@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "stripo",
-  "version": "0.14.2",
+  "version": "0.15.0-alpha.1",
   "description": "Create and edit Stripo emails, including generating and editing images.",
   "author": {
     "name": "Stripo",
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Stripo",
         "shortDescription": "Create and edit Stripo emails",
-        "longDescription": "Create editable Stripo emails from a brief, website, email, template, HTML, screenshot or supplied images. Edit existing emails and templates, generate and edit images, and verify saved desktop and mobile previews.",
+        "longDescription": "Create editable Stripo emails from a brief, website, email, template, HTML, screenshot or supplied images. Edit existing emails and templates, generate and edit images, and check saved desktop and mobile screenshots.",
         "category": "Business & Operations",
         "capabilities": [
           "Read",

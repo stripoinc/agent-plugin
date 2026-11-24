@@ -1,84 +1,70 @@
 ---
 name: email-model-editor
-description: "Edit an existing Stripo email/template through its native JSON model: document title and preheader, copy, links, images, AI image generation/editing, theme/style, and block additions, removals, or duplication. Uses validated SDK mutations, base/target merging and durable readback. Use email-from-reference for new emails/full rebuilds. Not for raw HTML, translation, sending/scheduling, external metadata (subject, sender, name, project or folder), or content without a native model."
+description: "Edit an existing Stripo email/template: document title and preheader, copy, links, images, AI image generation/editing, theme/style, and block additions, removals, moves or duplication. Changes the native editable email through Stripo MCP operations and checks the result on screenshots. Use email-from-reference for new emails/full rebuilds. Not for raw HTML, translation, sending/scheduling, external metadata (subject, sender, name, project or folder), or content without a native model."
 ---
 
 # Email Model Editor
 
-Edit content, styles, and structure of an existing email without flattening the native model to
-HTML. Use `email-from-reference` for a new email or full rebuild.
+Edit content, styles and structure of an existing email or template without flattening it to
+HTML. Use `email-from-reference` for a new email or a full rebuild.
 
-Reuse instructions already present, including a complete injected `SKILL.md` and shared topics
-across both email skills in the same provider/bundle. Reread missing, truncated or changed
-documents and reload on provider/version changes. All checks and remote-state freshness apply.
+## Work through Stripo MCP
 
-Read [PROVIDER.md](PROVIDER.md) once before tool discovery for target resolution, metadata,
-transfers, images, persistence and verification. If installed, read `HOST.md` for bundle paths,
-transfer/attachment bindings, image viewing, permissions and delegated image operations.
-`mcp-tools.json` maps operation roles to advertised names; discover the selected server's actual
-schemas, not those logical keys. The bundle contains no endpoint or credentials.
+All reading and writing goes through the connected Stripo MCP. **Start with
+`get_document_state_rules`**: it returns the rules for changing an email (levels, operations,
+value semantics, editor limits), the schema of the email model and the `editorVersion` every
+write needs. Follow those rules; this skill does not repeat them. Read them once per session and
+again when a write answers `RULES_OUTDATED`.
 
-Use one agent by default and batch independent tool calls. For a newly acquired edit task, read
-the acquisition, mutation, persistence and [parallel work](reference/parallel-work.md) guides plus
-the provider's acquisition and persistence topics not already loaded, each in its own tool call.
-The parallel guide limits delegation to large independent subtasks or separate reviews. For a
-repair continuing creation, use the continuation below. Load conditional topics on demand,
-never the full tool/resource catalog.
+Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`.
 
-| Stage | Common guides read together; conditional topics when needed |
+| Stage | Read when needed |
 | --- | --- |
-| Acquire | [Download and inspect the target](reference/acquire-and-inspect.md) before editing. |
-| Mutate | [SDK module, run, validation, completeness](reference/mutate-and-validate.md) before constructing the change. |
-| Conditional mutation | [Metadata, social, insertion, global block settings, theme resets and fonts](reference/mutation-options.md) when the request includes these operations. |
-| Text or colors | [Color consistency](reference/color-consistency.md) before changing text markup, colors, backgrounds, or inserting text. |
-| Editor limits | [Editor limitations](reference/editor-limitations.md) before changing text color, line height, or layout. |
-| Persist | [File upload, recovery, durable and visual checks, final presentation](reference/persist-and-verify.md) before writing. |
-| Attached or Ctrl+V image | [Upload supplied images](reference/image-upload.md) before hosting original bytes. |
+| Text or colors | [Color consistency](reference/color-consistency.md) before changing text markup, colors or backgrounds, or inserting text. |
+| Images | [Images](reference/images.md) before replacing, generating, editing or hosting an image. |
+| Parallel work | [Parallel work](reference/parallel-work.md) when image jobs run during an edit. |
 
-For an attached or Ctrl+V-pasted replacement image, the host must supply the original bytes as
-a local file. Host it before editing the model and use only the verified final `data.url`. Reacquire the
-target and check its current image source before replacement. Keep
-the original asset if hosting fails; do not regenerate a supplied image.
+## Workflow
 
-## Continue after creation
+1. `get_document_state_rules`.
+2. `get_screenshot` of the target and `get_document_structure`: find the elements the request
+   names by their `preview` and position. Ask when the request is ambiguous between several
+   elements.
+3. `get_document_element_state` for the elements you change, when the change depends on their
+   current values (a color next to the current one, a text with inline markup you keep).
+4. `patch_document_state` with only the operations the request needs: `update` sends only the
+   changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
+   small edit; for a larger one, structure first, then content.
+5. `get_screenshot` (`BOTH` unless the change is metadata only) and check the result. A
+   preheader or title change is checked with `get_document_element_state` on `metadata`.
 
-For a repair of the same saved draft, use [the continuation](reference/mutate-and-validate.md#continue-after-creation).
-Carry forward the latest readback and loaded contracts; keep all edit invariants and verification below.
-
-`<skill-dir>` is this installed skill directory. `<bundle-root>` is the directory containing the
-installed `skills/` and `packages/` directories.
+A failed operation comes back with a `message` that says what to fix; fix that and send the call
+again. After `WRITE_UNCONFIRMED`, read the structure before retrying. If an element you meant to
+change is gone, report the conflict instead of recreating or retargeting it.
 
 ## Invariants
 
-- The model is a file. Never paste the complete model into the conversation or pass it as an MCP
-  argument.
-- The candidate and base are complete models. Persistence applies the differences from the base
-  to the candidate on top of the live state. Omitting an acquired optional key requests deletion,
-  not "unchanged" (see [Model completeness](reference/mutate-and-validate.md#model-completeness)).
-  Never strip keys or upload a partial document; the runner rejects a candidate that lost a key
-  the acquired model had, except for supported explicit clears.
-- Express each request as a small JavaScript module that mutates the supplied `email` SDK handle.
-  Return nothing; the runner finishes its tracked session and rejects returned replacement
-  documents. Do not edit the raw JSON object or regenerate the full model.
-- Run the module with `run-sdk.mjs --input <model> --script <module> --output <candidate>`.
-  Every edit receives the full SDK handle for content, style, insertion, removal, and duplication.
-  The runner rejects scripts with no SDK mutations, selector misses, and schema-invalid output.
-  A model without blocks permits metadata edits only; other edits must leave at least one block.
-- Keep the acquired model byte-exact as the persistence base and retain its manifest and
-  concurrency token when supplied.
-- A successful local mutation is not completion. Verify the saved model and inspect fresh
-  desktop and mobile PNG previews, except when `PROVIDER.md` defines preheader-only checks.
-  Then run the provider's final presentation step, when `PROVIDER.md` defines one.
+- Change only what the request asks for. Leave unrelated text, links, images, settings and
+  structure as they are.
+- A text change keeps the block's inline markup, links and colors unless the request changes
+  them.
+- An element that the structure marks `locked` or `module`, and timer blocks, are not changed
+  unless the user explicitly asks to unlock; report it.
+- A replaced image: host the new one first, then set its `src` (and `alt` when the content
+  changed). Keep the original if hosting fails; do not regenerate a supplied image.
+- A successful write is not completion: check the saved result on fresh screenshots.
+
+## Progress
+
+Tell the user in words how the work is going, in the language they write in: what you found
+("The email has 8 sections and 31 blocks"), what you changed and what comes next. Keep JSON, ids
+and URLs out of these updates.
 
 ## Boundaries
 
-- Do not create, clone, translate, send, schedule, activate, or delete an email.
-- Change only requested native metadata. Preserve external sending and organization metadata;
-  `PROVIDER.md` defines supported fields and any separate route for explicitly requested changes.
-  Preheaders use `metadata.preheader`. A requested change is complete only when its saved value
-  is verified, including a fresh read confirming an already-correct value.
-- Do not use compiled HTML as the editable source of truth.
-- Do not mutate a message that has no native editor model.
-- Use the image operations in `PROVIDER.md`; keep them outside the SDK module.
-- Do not infer MCP endpoints, credentials, or authentication.
-- Use `email-from-reference` for a new persisted email.
+- Do not create, clone, translate, send, schedule, activate or delete an email.
+- Change only native content and metadata (title, preheader); the email's name, subject,
+  project and folder are not part of its content.
+- Do not use compiled HTML as the editable source.
+- Do not configure MCP endpoints, authentication or credentials.
+- Use `email-from-reference` for a new email.
