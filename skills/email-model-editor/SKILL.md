@@ -12,9 +12,10 @@ HTML. Use `email-from-reference` for a new email or a full rebuild.
 
 All reading and writing goes through the connected Stripo MCP. **Start with
 `get_document_state_rules`**: it returns the rules for changing an email (levels, operations,
-value semantics, editor limits), the schema of the email model and the `editorVersion` every
-write needs. Follow those rules; this skill does not repeat them. Read them once per session and
-again when a write answers `RULES_OUTDATED`.
+value semantics, editor limits), the `editorVersion` every write needs and the names of the
+schema parts; `get_document_state_schema(parts)` returns the fields of the element types you
+change. Follow those rules; this skill does not repeat them. Read them once per session and again
+when a write answers `RULES_OUTDATED`.
 
 Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`.
 
