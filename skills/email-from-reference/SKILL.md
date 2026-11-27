@@ -16,10 +16,11 @@ jobs.
 
 All reading and writing goes through the connected Stripo MCP. **Start with
 `get_document_state_rules`**: it returns the rules for building and changing an email (levels,
-operations, value semantics, order of work, editor limits), the `editorVersion` every write needs
-and the names of the schema parts; `get_document_state_schema(parts)` returns the fields of the
-element types you change. Follow those rules; this skill does not repeat them. Read them once per
-session and again when a write answers `RULES_OUTDATED`.
+operations, value semantics, order of work, editor limits) and the names of the schema parts;
+`get_document_state_schema(parts)` returns the fields of the element types you change. Follow
+those rules; this skill does not repeat them. Read them once per session, and read the rules and
+the schema part of an element again when a write refuses an operation because a field is unknown
+or a value has the wrong format.
 
 The tools you need: `whoami` and `find_projects` for the destination, `get_business_profile` for
 brand facts, `create_email`, `get_document_state_rules`, `get_document_state_schema`,
