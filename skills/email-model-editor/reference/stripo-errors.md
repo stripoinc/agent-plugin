@@ -13,7 +13,12 @@ unknown-outcome recovery allow at most one repair retry.
 
 Expected `set_document_state` outcomes are returned as a `status`. `OK` carries
 `generatedPatchesCount` and echoes `baseUploadId` when the write was applied as a delta.
-`ACCESS_DENIED` has no retry. `UPLOAD_NOT_FOUND` means one ticket is empty — unknown, not
+`ACCESS_DENIED` without a `code` has no retry. With a `code` the letter is writable and nothing
+was written: `BLOCK_LOCKED` means the write edits a locked element, `PERMISSION_DENIED` that it
+changes `settings.lock`. Follow the response's `instruction`: keep locked elements and every
+existing `settings.lock` exactly as acquired, rebuild, and persist with fresh tickets, allowing at
+most one repair retry. If the request must touch them, tell the user that only someone allowed to
+manage element locks can do it in the editor. `UPLOAD_NOT_FOUND` means one ticket is empty — unknown, not
 uploaded yet, or already spent — and `missingUploadId` says which. The base is read first: a
 missing base has spent nothing, so finish that upload and call again with the same two ids. A
 missing base that is no longer uploadable needs a new base ticket with the same untouched file,
@@ -35,8 +40,10 @@ have been applied. Read with `get_document_state` and check the requested change
 If they are already present, do not write again. If the read fails, stop and report the failure.
 If a node the edit targeted is now missing, report the conflict; do not recreate it or retarget
 the edit automatically. Otherwise redo the edit on the fresh model and persist with that model
-as the base and two fresh tickets, allowing at most one repair retry. A deleted-target rejection
-can surface this status, so do not infer a specific conflict solely from the status. Follow the
+as the base and two fresh tickets, allowing at most one repair retry. An older Stripo editor can
+report a deleted-target rejection with this status, so do not infer a specific conflict solely
+from the status; a current editor reports it as `MERGE_BROKEN` with `ACTION_NOT_APPLIED`
+(`SOURCE_BLOCK_NOT_FOUND`). Follow the
 same read-first procedure after a protocol or transport error with no status.
 `MERGE_BROKEN` means the editor rejected the upload and wrote nothing; it carries the editor's
 `code`, its `message`, and for these codes `details`:
@@ -57,6 +64,16 @@ same read-first procedure after a protocol or transport error with no status.
   The listed blocks need a backend capability this runtime cannot run. The same upload fails
   again: repair the indicated change, rebuild, and persist with fresh tickets for both files when
   the write has a base. Do not drop `baseUploadId`.
+- `ACTION_NOT_APPLIED` — `details.actionFailure{actionType, nodeType, reason, nodeId?, path?, settingType?, …}`.
+  The editor could not apply one change, and the same upload fails again. `path` is the dot path
+  of the node (stripe, structure, column, container or block) in the uploaded JSON, or in the
+  letter for a deleted node; `nodeType` and `settingType` name the setting inside it. For
+  `nodeType` `Document` with `NO_ACTIONS_CREATED`, `path` points at the first differing field.
+  `actual`, only with `READBACK_MISMATCH`, is the value the editor would store. Follow the
+  response's `instruction` for the `reason`: make the change at its source (the brief or the SDK
+  script, not the candidate JSON by hand), rebuild, and persist with fresh tickets, uploading the
+  same base again when the write used one. When the `instruction` says not to repeat the change,
+  the failure is on the editor side: report it instead of retrying.
 
 `details.truncated=true` means diagnostics were dropped to fit; fix what is listed, persist, and
 read the fresh diagnostics. Without `details`, use `message`. Report the `code`, the paths, and

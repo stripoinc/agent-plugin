@@ -35,7 +35,8 @@ changes, re-check all entries, revise or remove them as needed, and update this 
 
 - Use integers for `letterSpacing` in `px`. Changing `settings.buttons.letterSpacing` from
   `0px` to `0.15px` passes validation but rounds to the current value. The write fails with
-  `ACTION_NOT_APPLIED` (`NO_ACTIONS_CREATED`). Stripo MCP may report `WRITE_UNCONFIRMED`.
+  `ACTION_NOT_APPLIED` (`NO_ACTIONS_CREATED`). Stripo MCP reports it as `MERGE_BROKEN` with
+  `details.actionFailure`; an older Stripo editor reports `WRITE_UNCONFIRMED`.
 
 ## Menu font
 
