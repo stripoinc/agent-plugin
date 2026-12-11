@@ -19,8 +19,11 @@ skills do not depend on the editor version.
 
 ## Install
 
-Requirements: an agent with MCP tools and image inspection. No shell, Node.js or file system
-access is needed.
+Requirements: an agent with MCP tools, image inspection and a way to open web links, since
+screenshots and exported HTML arrive as temporary links. Hosting an image file the user supplied
+also needs an HTTP PUT of that file (for example `curl` in a shell); without it the agent asks
+for a public link to the image instead. Node.js and the bundled scripts of 0.14 are no longer
+needed.
 
 Claude Code:
 

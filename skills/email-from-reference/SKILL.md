@@ -22,11 +22,14 @@ those rules; this skill does not repeat them. Read them once per session, and re
 the schema part of an element again when a write refuses an operation because a field is unknown
 or a value has the wrong format.
 
-The tools you need: `whoami` and `find_projects` for the destination, `get_business_profile` for
-brand facts, `create_email`, `get_document_state_rules`, `get_document_state_schema`,
-`get_document_structure`,
+The tools you need: `whoami`, `find_projects` and `find_folders` for the destination,
+`get_business_profile` and `list_merge_tags` for brand facts and merge tags, `get_content` and
+`export_to_html` for a reference without a native model, `create_email` and `find_content`,
+`get_document_state_rules`, `get_document_state_schema`, `get_document_structure`,
 `get_document_element_state`, `patch_document_state`, `get_screenshot`, `generate_image`,
-`edit_image`, `get_image_job`, `prepare_image_upload`, `upload_image`, `upload_images_from_urls`. Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The structure gives
+`edit_image`, `get_image_job`, `prepare_image_upload`, `upload_image`,
+`upload_images_from_urls`. Keep `(id, type)` together on every call: `type` is `EMAIL` or
+`TEMPLATE`. The structure gives
 raw element ids; `get_document_element_state` and `patch_document_state` address an element with
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
@@ -73,9 +76,8 @@ Read the topic for the current stage, each in its own tool call; do not load the
 
 A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
 the refused operation. Nothing was written: fix that operation and send the whole call again.
-After `STALE_DOCUMENT_STATE` or `REVISION_CONFLICT`, read the structure again and send the
-operations only if they still fit it; after `WRITE_UNCONFIRMED`, read
-the structure before retrying. Never create a second email to recover from a failed write: repair
+After `STALE_DOCUMENT_STATE`, read the structure again and send the operations only if they
+still fit it; after `WRITE_UNCONFIRMED`, read the structure before retrying. Never create a second email to recover from a failed write: repair
 the one you created.
 
 ## Rules to keep

@@ -50,9 +50,8 @@ If you cannot open it, say that the visual check was not done; never claim it fr
 
 A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
 the refused operation. Nothing was written: fix that operation and send the whole call again.
-After `STALE_DOCUMENT_STATE` or `REVISION_CONFLICT`, read the structure again and send the
-operations only if they still fit it; after `WRITE_UNCONFIRMED`, read
-the structure before retrying. If an element you meant to change is gone, report the conflict
+After `STALE_DOCUMENT_STATE`, read the structure again and send the operations only if they
+still fit it; after `WRITE_UNCONFIRMED`, read the structure before retrying. If an element you meant to change is gone, report the conflict
 instead of recreating or retargeting it.
 
 ## Invariants

@@ -18,7 +18,7 @@ once; never treat an authorization denial as permission to use another acquisiti
 For a live Stripo reference, read `get_screenshot` (`BOTH`), `get_document_structure` and,
 for the elements you reuse, `get_document_element_state`, together with the RESOLVE reads that do
 not depend on them. Prefer this native model. If the reference has no model, use
-`get_content(includeHtml=true)` or `export_to_html` and read the HTML they return. Read HTML together with embedded and separately supplied CSS; a separate CSS
+`get_content(includeHtml=true)` or `export_to_html` and open the temporary HTML link they return. Read HTML together with embedded and separately supplied CSS; a separate CSS
 file is not required when the provider returns self-contained HTML. Export JSON is an export
 envelope, not proof of a native editor model. Inspect inline styles, media queries, image URLs and links, and reconstruct them as native
 blocks. This fallback applies to all three regimes.
@@ -59,4 +59,4 @@ is impossible, keep the closest editable result and report the specific differen
 or silently change to Tailored or Creative.
 When source PNGs are unavailable, compare the saved model and available target previews with
 the inspected source HTML/CSS and report that source visual fidelity is unverified. Continue
-the saved-target checks below; missing source PNGs do not require another user-supplied artifact.
+the saved-target checks of the skill's VERIFY step; missing source PNGs do not require another user-supplied artifact.

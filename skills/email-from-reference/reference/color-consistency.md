@@ -73,7 +73,7 @@ Evaluate every element in that scope, but report only the checked counts, confli
 unresolved surfaces, not every passing pair. Report unresolved evidence explicitly; a compact
 result must not hide a failed or skipped check.
 
-Keep this a local check scoped to the planned creation/rebuild or affected edit. It does not add
-remote reads, screenshots, or a full verification cycle to a focused edit. Preserve the
+Keep this check scoped to the planned creation/rebuild or affected edit. Beyond reading the
+affected elements, it does not add screenshots or a full verification cycle to a focused edit. Preserve the
 workflow's existing final visual checks for full builds/rebuilds and requested verification,
 including image-backed text and client-dependent rendering.

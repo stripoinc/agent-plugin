@@ -87,8 +87,8 @@ URL to use as `src`. Hosting does not consume AI quota and never
 calls `generate_image` or `edit_image`.
 
 - **An image file you can reach** (a local file or an attachment your environment stores as a
-  file): `prepare_image_upload(id, type, name)`, then send the file with an HTTP PUT to the
-  returned `uploadUrl` in whatever way your environment allows, before `expiresAt`, then
+  file): `prepare_image_upload(id, type, name)`, then send the file with an HTTP PUT to
+  `uploads[0].uploadUrl` of its answer in whatever way your environment allows, before `expiresAt`, then
   `upload_image(id, type, uploadSessionId, name)`. The url is a short-lived credential: do not
   show it to the user.
 - **Images on a website** the user pointed to: `upload_images_from_urls(id, type, urls)` hosts
