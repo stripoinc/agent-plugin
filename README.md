@@ -77,7 +77,18 @@ Access depends on the selected project's permissions, available MCP tools and qu
 cannot change external name/project/folder metadata or rank emails by sending performance.
 Missing capabilities and incomplete visual checks are reported explicitly.
 
+The skills need a Stripo MCP server that serves the operations tools (`get_document_state_rules`,
+`get_document_structure`, `get_document_element_state`, `patch_document_state`) and inline
+screenshots; servers without them keep working with plugin 0.14.
+
 The repository root is the installable plugin; `skills/` contains the Stripo-owned instructions.
+They are built from `release/hosts/stripo/v2` in `convo-email-agent` with
+`npm run build:stripo-v2` and synchronized whole:
+
+```bash
+rsync -a --delete <convo-email-agent>/dist/convo-email-agent/stripo-v2/skills/ skills/
+```
+
 For a plugin release, update the version in `plugin.json`, `.codex-plugin/plugin.json` and
 `.claude-plugin/plugin.json` together.
 

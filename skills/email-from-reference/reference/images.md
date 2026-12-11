@@ -82,22 +82,21 @@ meanwhile, report the conflict. A failed write must not start another image job:
 
 ## Supplied images
 
-An image the user attached or pasted, or a local file or crop, is hosted in the gallery of the
-write target with `upload_image`. Its answer `data.url` is the permanent URL to use as `src`.
-Hosting does not consume AI quota and never calls `generate_image` or `edit_image`.
+An image is hosted in the gallery of the write target without files or commands. The answer's
+`data.url` is the permanent URL to use as `src`. Hosting does not consume AI quota and never
+calls `generate_image` or `edit_image`.
 
-- **The client can read the file's bytes and run commands**: call `prepare_image_upload(id,
-  type, name)`, upload the file to the returned `uploadUrl` with the method and command its
-  `instruction` gives, then `upload_image(id, type, uploadSessionId, name)`.
-- **The client can produce the file as base64** (up to 1 MB decoded): `upload_image(id, type,
-  dataBase64, name)`, without an upload session.
-- **The bytes are not available** (a chat attachment the client cannot read as a file): ask the
-  user for a public URL of the image, or to upload it to the email's gallery in the Stripo editor
-  and share its URL. Never redraw or regenerate a supplied image from its description.
+- **An image the user attached or pasted** (up to 1 MB): `upload_image(id, type, dataBase64,
+  name)` with the image's bytes as base64.
+- **Images on a website** the user pointed to: `upload_images_from_urls(id, type, urls)` hosts
+  up to 10 at once and converts WebP, AVIF and SVG.
+- **The bytes are not available or the image is larger than 1 MB**: ask the user for a public
+  URL of the image, or to upload it to the email's gallery in the Stripo editor and share its
+  URL. Never redraw or regenerate a supplied image from its description.
 
 Stripo accepts PNG, JPEG and GIF, judged by the actual bytes. PNG and GIF are limited to
 4000x4000 pixels by default. Give each image its own file name. A failure comes back as
-`{error_code, reason, instruction}`; follow the instruction. An upload session is single-use.
+`{error_code, reason, instruction}`; follow the instruction.
 
-For multiple images keep each name, session and final URL apart. After hosting, reuse the final
-URL in write retries.
+For multiple images keep each name and final URL apart. After hosting, reuse the final URL in
+write retries.

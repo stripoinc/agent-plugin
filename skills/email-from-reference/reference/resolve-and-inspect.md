@@ -167,11 +167,11 @@ insets, background layers, image coordinate frames and crop bounds in the plan.
 
 Skip this step when all required visuals already have suitable hosted URLs. Image jobs and
 uploads need the write target, so create the new email first (once, after INSPECT finished
-without a blocker, so a failed inspection leaves no empty draft) and check its project and
-`editorModelReady`. An explicit rebuild always uses its named target; never use the reference as
+without a blocker, so a failed inspection leaves no empty draft) and check its project. An
+explicit rebuild always uses its named target; never use the reference as
 a new email's target.
 
-Upload supplied files and start all independent jobs together, and retain their ids. Continue
+Host supplied images and start all independent jobs together, and retain their ids. Continue
 the settings and skeleton while jobs run, polling and collecting them as
 [Parallel work](parallel-work.md) describes. Inspect every completed result before setting its
 URL; job ids are not image sources. A failed write must not restart generation or create a

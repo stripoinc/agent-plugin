@@ -26,8 +26,11 @@ The tools you need: `whoami` and `find_projects` for the destination, `get_busin
 brand facts, `create_email`, `get_document_state_rules`, `get_document_state_schema`,
 `get_document_structure`,
 `get_document_element_state`, `patch_document_state`, `get_screenshot`, `generate_image`,
-`edit_image`, `get_image_job`, `upload_image`. Keep `(id, type)` together on every call: `type` is
-`EMAIL` or `TEMPLATE`.
+`edit_image`, `get_image_job`, `upload_image`, `upload_images_from_urls`. Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The structure gives
+raw element ids; `get_document_element_state` and `patch_document_state` address an element with
+its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
+`container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
+`settings.<section>`). Everything comes back inline: no file, download or script is needed.
 
 Read the topic for the current stage, each in its own tool call; do not load them all at once.
 
@@ -51,22 +54,25 @@ Read the topic for the current stage, each in its own tool call; do not load the
    copy, layout (rows and columns), colors, images and destinations. This plan is the brief; keep
    it in the conversation, short.
 4. **Create** the email once with `create_email` (skip for a rebuild: write into the named
-   target). Check the returned project and `editorModelReady`; if the model is not ready, stop
-   and tell the user to open the email in the Stripo editor once. Creation is not idempotent:
-   after an uncertain answer, look for the name with `find_content` before trying again.
+   target). Check the returned project. Creation is not idempotent: after an uncertain answer,
+   look for the name with `find_content` before trying again. If a later read answers
+   `NOT_FOUND` and asks to open the email in the editor once, ask the user to do so.
 5. **Rules**: `get_document_state_rules`, then `get_document_structure` of the target.
 6. **Settings**: change the general settings first (fonts, colors, buttons, widths), so the new
    elements inherit them.
 7. **Skeleton**: one `patch_document_state` call that removes what the new design does not need
-   and inserts every section with its rows, columns, containers and block types.
+   and inserts every section with its rows, columns, containers and block types. Its `created`
+   trees give the new ids for the next calls.
 8. **Content**: `update` operations, one call per section, from the top down: texts, image
    `src`/`alt`, button texts and links, spacings and colors.
-9. **Verify** with `get_screenshot` (`BOTH`): compare with the plan and the reference, fix
-   differences with `update`, take fresh screenshots after each fix.
+9. **Verify** with `get_screenshot` (`BOTH`; the images come in the answer): compare with the
+   plan and the reference, fix differences with `update`, take fresh screenshots after each fix.
 
-A failed operation comes back with a `message` that says what to fix; fix that and send the call
-again. After `WRITE_UNCONFIRMED`, read the structure before retrying. Never create a second email
-to recover from a failed write: repair the one you created.
+A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
+the refused operation. Nothing was written: fix that operation and send the whole call again.
+After `STALE_DOCUMENT_STATE`, read the structure and send again; after `WRITE_UNCONFIRMED`, read
+the structure before retrying. Never create a second email to recover from a failed write: repair
+the one you created.
 
 ## Rules to keep
 
@@ -98,5 +104,5 @@ updates.
 - Use `email-model-editor` for bounded updates; full rebuilds require an explicit target.
 - Do not send, schedule, activate or delete the email.
 - Do not configure MCP endpoints, authentication or credentials.
-- If an attachment's bytes are not available to you, ask the user for a public URL of the image
-  or to upload it to the email's gallery in the Stripo editor.
+- If an attachment's bytes are not available to you or it is larger than 1 MB, ask the user for
+  a public URL of the image or to upload it to the email's gallery in the Stripo editor.

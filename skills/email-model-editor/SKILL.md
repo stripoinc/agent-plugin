@@ -18,7 +18,11 @@ those rules; this skill does not repeat them. Read them once per session, and re
 the schema part of an element again when a write refuses an operation because a field is unknown
 or a value has the wrong format.
 
-Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`.
+Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The structure gives
+raw element ids; `get_document_element_state` and `patch_document_state` address an element with
+its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
+`container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
+`settings.<section>`). Everything comes back inline: no file, download or script is needed.
 
 | Stage | Read when needed |
 | --- | --- |
@@ -32,17 +36,20 @@ Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`.
 2. `get_screenshot` of the target and `get_document_structure`: find the elements the request
    names by their `preview` and position. Ask when the request is ambiguous between several
    elements.
-3. `get_document_element_state` for the elements you change, when the change depends on their
-   current values (a color next to the current one, a text with inline markup you keep).
+3. `get_document_element_state(id, ids)` for the elements you change, when the change depends
+   on their current values (a color next to the current one, a text with inline markup you keep).
 4. `patch_document_state` with only the operations the request needs: `update` sends only the
    changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
    small edit; for a larger one, structure first, then content.
-5. `get_screenshot` (`BOTH` unless the change is metadata only) and check the result. A
-   preheader or title change is checked with `get_document_element_state` on `metadata`.
+5. `get_screenshot` (`BOTH` unless the change is metadata only): the images come in the answer;
+   check the result on them. A preheader or title change is checked with
+   `get_document_element_state` on `metadata`.
 
-A failed operation comes back with a `message` that says what to fix; fix that and send the call
-again. After `WRITE_UNCONFIRMED`, read the structure before retrying. If an element you meant to
-change is gone, report the conflict instead of recreating or retargeting it.
+A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
+the refused operation. Nothing was written: fix that operation and send the whole call again.
+After `STALE_DOCUMENT_STATE`, read the structure and send again; after `WRITE_UNCONFIRMED`, read
+the structure before retrying. If an element you meant to change is gone, report the conflict
+instead of recreating or retargeting it.
 
 ## Invariants
 
@@ -50,8 +57,10 @@ change is gone, report the conflict instead of recreating or retargeting it.
   structure as they are.
 - A text change keeps the block's inline markup, links and colors unless the request changes
   them.
-- An element that the structure marks `locked` or `module`, and timer blocks, are not changed
-  unless the user explicitly asks to unlock; report it.
+- An element that the structure marks `locked` is not changed, and this connection cannot unlock
+  it (`BLOCK_LOCKED`, `PERMISSION_DENIED`): report it and ask the user to unlock it in the Stripo
+  editor if the change is needed. Blocks the rules restrict (timer, video, extensions) are
+  changed only as the rules allow.
 - A replaced image: host the new one first, then set its `src` (and `alt` when the content
   changed). Keep the original if hosting fails; do not regenerate a supplied image.
 - A successful write is not completion: check the saved result on fresh screenshots.
