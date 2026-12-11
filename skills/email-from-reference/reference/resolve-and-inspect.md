@@ -135,10 +135,10 @@ artwork without regeneration. Treat a screenshot of an entire reference email as
 evidence, not automatically as an asset to embed. Inspection-only requests must not upload assets.
 
 For **Exact**, first reuse authorized original assets: images referenced in the HTML, supplied
-images, or exported design assets. If a needed visual is part of a supplied image, crop that
-region without regenerating it, then host it as [Images](images.md) describes. Keep
-native text, buttons, links, and layout editable; do not flatten the whole email into an image.
-Use AI image generation only as a fallback when existing assets and crops cannot supply the
+images, or exported design assets, hosted as [Images](images.md) describes. If a needed visual
+exists only as part of a larger supplied image, ask the user for that asset or its URL when it is
+essential. Keep native text, buttons, links, and layout editable; do not flatten the whole email
+into an image. Use AI image generation only as a fallback when existing assets cannot supply the
 needed visual. Preserve the source's visible branding and content, inspect the fallback against
 the source, and record any remaining difference. A fallback does not change the regime.
 
@@ -153,7 +153,7 @@ changes. A new composition may use the reference for style and hierarchy, but Ta
 must not inherit unrelated logos, products, claims, or source-brand text;
 Exact retains the source branding. Describe each reference's role, composition, palette and
 final dimensions; prefer editable native text outside images unless embedded text is intended.
-Host supplied files and crops before direct insertion; image-job inputs are hosted URLs.
+Host supplied images before direct insertion; image-job inputs are hosted URLs.
 Require a completed hosted result and inspect it. Use its URL directly without another upload
 or compression pass. Never invent asset URLs or silently replace a meaningful hero with text.
 If a required visual fails, report its effect on completion. Inspection-only requests must not
@@ -161,7 +161,7 @@ start image jobs, upload assets, or collect jobs whose polling has hosting side 
 
 For Exact HTML/image reconstruction, follow [layout-reconstruction.md](layout-reconstruction.md)
 before building and during the screenshot review. Put measured row topology, desktop/mobile
-insets, background layers, image coordinate frames and crop bounds in the plan.
+insets, background layers and image bounds in the plan.
 
 ### 2a. PREPARE images when needed
 

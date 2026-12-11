@@ -22,7 +22,10 @@ Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The s
 raw element ids; `get_document_element_state` and `patch_document_state` address an element with
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
-`settings.<section>`). Everything comes back inline: no file, download or script is needed.
+`settings.<section>`). The email's content comes back inline. `get_screenshot` returns no
+image: its `screenshots` list gives a temporary `downloadUrl` of each PNG with its `expiresAt`.
+Get each PNG in whatever way your environment allows and look at it before the link expires.
+If you cannot open it, say that the visual check was not done; never claim it from the links.
 
 | Stage | Read when needed |
 | --- | --- |
@@ -41,13 +44,14 @@ its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 4. `patch_document_state` with only the operations the request needs: `update` sends only the
    changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
    small edit; for a larger one, structure first, then content.
-5. `get_screenshot` (`BOTH` unless the change is metadata only): the images come in the answer;
-   check the result on them. A preheader or title change is checked with
+5. `get_screenshot` (`BOTH` unless the change is metadata only): look at the PNGs and check the
+   result on them. A preheader or title change is checked with
    `get_document_element_state` on `metadata`.
 
 A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
 the refused operation. Nothing was written: fix that operation and send the whole call again.
-After `STALE_DOCUMENT_STATE`, read the structure and send again; after `WRITE_UNCONFIRMED`, read
+After `STALE_DOCUMENT_STATE` or `REVISION_CONFLICT`, read the structure again and send the
+operations only if they still fit it; after `WRITE_UNCONFIRMED`, read
 the structure before retrying. If an element you meant to change is gone, report the conflict
 instead of recreating or retargeting it.
 
@@ -61,7 +65,7 @@ instead of recreating or retargeting it.
   it (`BLOCK_LOCKED`, `PERMISSION_DENIED`): report it and ask the user to unlock it in the Stripo
   editor if the change is needed. Blocks the rules restrict (timer, video, extensions) are
   changed only as the rules allow.
-- A replaced image: host the new one first, then set its `src` (and `alt` when the content
+- A replaced image: host the new one first, then set its `src` (and `altText` when the content
   changed). Keep the original if hosting fails; do not regenerate a supplied image.
 - A successful write is not completion: check the saved result on fresh screenshots.
 

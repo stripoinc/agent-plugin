@@ -17,29 +17,21 @@ unmeasured geometry.
 - List each logical row in reading order, including its desktop columns and mobile order.
   Each repeated item must keep its image/title/description/CTA together. Use one structure
   per repeated row, not one column containing all titles and another containing all copy.
-  A tall crop containing several unrelated image rows loses their editable alignment and
-  mobile ordering; crop the individual visual groups instead.
+  One image holding several unrelated image rows loses their editable alignment and mobile
+  ordering; use the individual visuals instead.
 - Record outer canvas, stripe outside the body, body fill, and inner panel fill separately.
   Record content insets at their actual parent, column widths, gutters, vertical alignment,
   image bounds, corner radius, and CTA width mode at both supplied breakpoints.
 - Inventory the whole artwork, including bottom edges, rounded corners, shadows, ornamental
-  strips, and whitespace that establishes alignment. Crop in the original pixel coordinate
-  frame (or explicitly map the viewed dimensions to it using the host helper). Open every
-  crop at a useful scale before upload and compare all four edges with the source. Use the
-  host's crop-context preview when available: it shows the proposed box over the surrounding
-  source, so a boundary cutting through an object remains visible. Expand a crop that cuts
-  a silhouette, rounded corner, shadow, or decorative strip. In-bounds coordinates and known
-  source dimensions do not prove the object is complete. For tall screenshots, inspect short
-  sections with source-coordinate labels rather than estimating from a whole-email thumbnail.
-- Give uploaded assets a name containing their content digest. Generic names such as `hero.png`
-  can resolve to an older asset in the destination media library. A successful upload and a
-  matching email-model hash do not prove the hosted pixels changed: compare the saved image
-  bounds and composition with the crop, and inspect returned upload metadata when they differ.
+  strips, and whitespace that establishes alignment. For tall screenshots, inspect short
+  sections rather than estimating from a whole-email thumbnail.
+- Give every hosted image its own descriptive name. After hosting, compare the saved image's
+  bounds and composition on the screenshot with the source.
 
 ## Map measurements to native fields
 
 Do not rely on insert defaults to infer the source design. Read the field definitions in the
-`get_document_state_rules` schema when a field is unfamiliar; use the smallest supported
+schema part from `get_document_state_schema(parts)` when a field is unfamiliar; use the smallest supported
 representation that preserves the visible relationship.
 The target's existing settings are not a visual reference. Its button borders, heading alignment
 and other defaults must not leak into a reconstruction. Set the desired general settings from the
@@ -51,8 +43,8 @@ actual source explicitly.
 | Text on a photo or colored panel | Keep the photo as the correct structure/container background and use transparent child text backgrounds. Preserve its measured content width, position, height through content/padding, and overlay text. A separate image followed by text is a different layout. Clear stale background images when replacing a layer. |
 | Edge-to-edge image next to inset copy | Keep outer structure padding at zero; put the inset on the text container. Set container vertical alignment from the source. A structure inset shrinks both columns. |
 | Repeated paired items | One structure per pair, with the paired blocks inside its columns. Inspect mobile reading order and use inversion only where the source requires it. |
-| Product images on a shared visual baseline | Preserve each image's source canvas/whitespace or map its individual offset. Different tight crop heights with top alignment do not preserve the source baseline. |
-| Circular or rounded image | Set native image border radius; preserve baked corners and the complete silhouette when cropping. |
+| Product images on a shared visual baseline | Preserve each image's source canvas/whitespace or map its individual offset. Images of different heights with top alignment do not preserve the source baseline. |
+| Circular or rounded image | Set native image border radius; preserve baked corners and the complete silhouette. |
 | Fixed versus fluid image | Set `size.desktop`, `size.mobile`, and `responsiveMobile` deliberately. A stacked column gets the mobile body width: do not proportionally shrink the image a second time. |
 | Content-width CTA | Set `fitContainer` explicitly for both breakpoints. A short source CTA must not stretch to the full mobile container. If source buttons share a fixed visual width but labels differ, size each button's horizontal padding separately and verify the saved width. |
 | Heading alignment | Check both block alignment and `settings.headings.h1`…`h6.textAlign.mobile`, which can override the block on mobile; `null` means no override. |
@@ -68,9 +60,8 @@ For desktop two-column image/quote rows, check `structure.settings.responsiveMob
 saved mobile preview. If it is false, text can remain in a narrow column and wrap vertically;
 enable stacking and set inversion deliberately to keep each image with its own quote. Check
 text contrast against the actual saved panel; follow [Color consistency](color-consistency.md)
-for its native and inline colors. If the source has decorative social icons but supplies no link destinations, an
-uploaded crop of just that icon row can preserve its visible geometry as an editable image;
-disclose that its individual destinations remain unverified.
+for its native and inline colors. If the source has decorative social icons but supplies no link destinations, use the native
+social block and disclose that its destinations remain unverified.
 When a desktop row of cards or counters stacks on mobile, set each container's mobile vertical
 padding from the source mobile design. Reusing large desktop top/bottom padding on every stacked
 column multiplies the total section height. Keep outer stripe color separate from the centered
@@ -102,10 +93,10 @@ comparison unverified; do not ask for source PNGs solely to continue. If only a 
 screenshot is supplied, mobile can be reviewed for defects, but cannot be claimed to match an
 unseen source.
 
-When source PNGs exist, open aligned source/saved crops for the hero, each repeated-row pattern,
-any image crop, colored band, CTA, and footer. Check row/column order, insets, image edges, backgrounds,
+When source PNGs exist, compare the source and saved screenshots section by section: the hero,
+each repeated-row pattern, colored bands, CTAs and footer. Check row/column order, insets, image edges, backgrounds,
 alignment, overlays, element sizes, and mobile stacking. Look at the lower half of long
-emails too. Text or image counts, valid JSON, matching hashes, and a successful save do not
+emails too. Text or image counts and a successful save do not
 establish layout fidelity. Font substitution can be disclosed independently; it does not
 justify a different topology, clipped image, missing label, or misplaced CTA.
 

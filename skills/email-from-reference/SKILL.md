@@ -26,11 +26,14 @@ The tools you need: `whoami` and `find_projects` for the destination, `get_busin
 brand facts, `create_email`, `get_document_state_rules`, `get_document_state_schema`,
 `get_document_structure`,
 `get_document_element_state`, `patch_document_state`, `get_screenshot`, `generate_image`,
-`edit_image`, `get_image_job`, `upload_image`, `upload_images_from_urls`. Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The structure gives
+`edit_image`, `get_image_job`, `prepare_image_upload`, `upload_image`, `upload_images_from_urls`. Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The structure gives
 raw element ids; `get_document_element_state` and `patch_document_state` address an element with
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
-`settings.<section>`). Everything comes back inline: no file, download or script is needed.
+`settings.<section>`). The email's content comes back inline. `get_screenshot` returns no
+image: its `screenshots` list gives a temporary `downloadUrl` of each PNG with its `expiresAt`.
+Get each PNG in whatever way your environment allows and look at it before the link expires.
+If you cannot open it, say that the visual check was not done; never claim it from the links.
 
 Read the topic for the current stage, each in its own tool call; do not load them all at once.
 
@@ -64,13 +67,14 @@ Read the topic for the current stage, each in its own tool call; do not load the
    and inserts every section with its rows, columns, containers and block types. Its `created`
    trees give the new ids for the next calls.
 8. **Content**: `update` operations, one call per section, from the top down: texts, image
-   `src`/`alt`, button texts and links, spacings and colors.
-9. **Verify** with `get_screenshot` (`BOTH`; the images come in the answer): compare with the
+   `src`/`altText`, button texts and links, spacings and colors.
+9. **Verify** with `get_screenshot` (`BOTH`), looking at both PNGs: compare with the
    plan and the reference, fix differences with `update`, take fresh screenshots after each fix.
 
 A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names
 the refused operation. Nothing was written: fix that operation and send the whole call again.
-After `STALE_DOCUMENT_STATE`, read the structure and send again; after `WRITE_UNCONFIRMED`, read
+After `STALE_DOCUMENT_STATE` or `REVISION_CONFLICT`, read the structure again and send the
+operations only if they still fit it; after `WRITE_UNCONFIRMED`, read
 the structure before retrying. Never create a second email to recover from a failed write: repair
 the one you created.
 
@@ -104,5 +108,5 @@ updates.
 - Use `email-model-editor` for bounded updates; full rebuilds require an explicit target.
 - Do not send, schedule, activate or delete the email.
 - Do not configure MCP endpoints, authentication or credentials.
-- If an attachment's bytes are not available to you or it is larger than 1 MB, ask the user for
-  a public URL of the image or to upload it to the email's gallery in the Stripo editor.
+- If a supplied image is not available to you as a file you can upload, ask the user for a
+  public URL of the image or to upload it to the email's gallery in the Stripo editor.

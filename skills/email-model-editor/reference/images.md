@@ -14,7 +14,7 @@ Both start calls take the write target's positive `id` and `type`. Never use a r
 as the target unless it is also the explicit edit or rebuild target. The target's project
 decides gallery ownership, write access, the AI image right and quota. A refusal for that right
 (`AI image generation is not allowed for your role…`) stops image jobs: do not retry or switch
-the project or target; reuse authorized assets or crops, or report the missing visual. For a new
+the project or target; reuse authorized assets, or report the missing visual. For a new
 email that needs AI visuals, create it once before starting image jobs and keep that same email
 through generation, writing and recovery.
 
@@ -25,8 +25,8 @@ through generation, writing and recovery.
 | `get_image_job` | `jobId`. Poll the started job and obtain its hosted result. |
 
 Inputs are authorized public HTTPS URLs of PNG, JPEG or WebP images, up to 20 MB each. Do not
-repeat a URL among the references or repeat `imageUrl` in an edit's references. Local files and
-crops must be hosted first (see Supplied images). Generation is not a lossless upload or
+repeat a URL among the references or repeat `imageUrl` in an edit's references. A supplied image
+must be hosted first (see Supplied images). Generation is not a lossless upload or
 conversion path.
 
 ### Brief and references
@@ -82,17 +82,21 @@ meanwhile, report the conflict. A failed write must not start another image job:
 
 ## Supplied images
 
-An image is hosted in the gallery of the write target without files or commands. The answer's
-`data.url` is the permanent URL to use as `src`. Hosting does not consume AI quota and never
+An image is hosted in the gallery of the write target. The answer's `data.url` is the permanent
+URL to use as `src`. Hosting does not consume AI quota and never
 calls `generate_image` or `edit_image`.
 
-- **An image the user attached or pasted** (up to 1 MB): `upload_image(id, type, dataBase64,
-  name)` with the image's bytes as base64.
+- **An image file you can reach** (a local file or an attachment your environment stores as a
+  file): `prepare_image_upload(id, type, name)`, then send the file with an HTTP PUT to the
+  returned `uploadUrl` in whatever way your environment allows, before `expiresAt`, then
+  `upload_image(id, type, uploadSessionId, name)`. The url is a short-lived credential: do not
+  show it to the user.
 - **Images on a website** the user pointed to: `upload_images_from_urls(id, type, urls)` hosts
   up to 10 at once and converts WebP, AVIF and SVG.
-- **The bytes are not available or the image is larger than 1 MB**: ask the user for a public
-  URL of the image, or to upload it to the email's gallery in the Stripo editor and share its
-  URL. Never redraw or regenerate a supplied image from its description.
+- **No file is available** (you only see the image) or you cannot send it: ask the user for a
+  public URL of the image, or to upload it to the email's gallery in the Stripo editor and share
+  its URL. Never pass image bytes or base64 in a tool argument, and never redraw or regenerate a
+  supplied image from its description.
 
 Stripo accepts PNG, JPEG and GIF, judged by the actual bytes. PNG and GIF are limited to
 4000x4000 pixels by default. Give each image its own file name. A failure comes back as
