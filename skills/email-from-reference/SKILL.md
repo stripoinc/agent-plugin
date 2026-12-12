@@ -33,10 +33,11 @@ The tools you need: `whoami`, `find_projects` and `find_folders` for the destina
 raw element ids; `get_document_element_state` and `patch_document_state` address an element with
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
-`settings.<section>`). The email's content comes back inline. `get_screenshot` returns no
-image: its `screenshots` list gives a temporary `downloadUrl` of each PNG with its `expiresAt`.
-Get each PNG in whatever way your environment allows and look at it before the link expires.
-If you cannot open it, say that the visual check was not done; never claim it from the links.
+`settings.<section>`). The email's content comes back inline, and `get_screenshot`
+returns the PNG images in its answer: look at them. Its `screenshots` list also gives a temporary
+`downloadUrl` of each PNG: when the answer shows no images, get the PNGs from there in whatever way
+your environment allows. If you saw neither, say that the visual check was not done; never claim it
+from the links.
 
 Read the topic for the current stage, each in its own tool call; do not load them all at once.
 
@@ -71,7 +72,7 @@ Read the topic for the current stage, each in its own tool call; do not load the
    trees give the new ids for the next calls.
 8. **Content**: `update` operations, one call per section, from the top down: texts, image
    `src`/`altText`, button texts and links, spacings and colors.
-9. **Verify** with `get_screenshot` (`BOTH`), looking at both PNGs: compare with the
+9. **Verify** with `get_screenshot` (`BOTH`), looking at both images: compare with the
    plan and the reference, fix differences with `update`, take fresh screenshots after each fix.
 
 A refused call comes back with `code`, `message` and `details`; `details.operationIndex` names

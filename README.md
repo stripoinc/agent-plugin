@@ -19,8 +19,9 @@ skills do not depend on the editor version.
 
 ## Install
 
-Requirements: an agent with MCP tools, image inspection and a way to open web links, since
-screenshots and exported HTML arrive as temporary links. Hosting an image file the user supplied
+Requirements: an agent with MCP tools and image inspection. Screenshots come as images in the
+tool's answer; a client that does not show them needs a way to open web links, and so does reading
+exported HTML, since both also arrive as temporary links. Hosting an image file the user supplied
 also needs an HTTP PUT of that file (for example `curl` in a shell); without it the agent asks
 for a public link to the image instead. Node.js and the bundled scripts of 0.14 are no longer
 needed.

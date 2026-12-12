@@ -22,10 +22,11 @@ Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`. The s
 raw element ids; `get_document_element_state` and `patch_document_state` address an element with
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
-`settings.<section>`). The email's content comes back inline. `get_screenshot` returns no
-image: its `screenshots` list gives a temporary `downloadUrl` of each PNG with its `expiresAt`.
-Get each PNG in whatever way your environment allows and look at it before the link expires.
-If you cannot open it, say that the visual check was not done; never claim it from the links.
+`settings.<section>`). The email's content comes back inline, and `get_screenshot`
+returns the PNG images in its answer: look at them. Its `screenshots` list also gives a temporary
+`downloadUrl` of each PNG: when the answer shows no images, get the PNGs from there in whatever way
+your environment allows. If you saw neither, say that the visual check was not done; never claim it
+from the links.
 
 | Stage | Read when needed |
 | --- | --- |
@@ -44,7 +45,7 @@ If you cannot open it, say that the visual check was not done; never claim it fr
 4. `patch_document_state` with only the operations the request needs: `update` sends only the
    changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
    small edit; for a larger one, structure first, then content.
-5. `get_screenshot` (`BOTH` unless the change is metadata only): look at the PNGs and check the
+5. `get_screenshot` (`BOTH` unless the change is metadata only): look at the images and check the
    result on them. A preheader or title change is checked with
    `get_document_element_state` on `metadata`.
 
