@@ -15,7 +15,7 @@ source HTML/CSS and available native model. Do not repeat a known capability fai
 a browser, or ask the user to provide PNGs solely to proceed. Retry a transient preview failure
 once; never treat an authorization denial as permission to use another acquisition path.
 
-For a live Stripo reference, read `get_screenshot` (`BOTH`), `get_document_structure` and,
+For a live Stripo reference, read `get_screenshot` (`BOTH`, `includeImages=true`), `get_document_structure` and,
 for the elements you reuse, `get_document_element_state`, together with the RESOLVE reads that do
 not depend on them. Prefer this native model. If the reference has no model, use
 `get_content(includeHtml=true)` or `export_to_html` and open the temporary HTML link they return. Read HTML together with embedded and separately supplied CSS; a separate CSS

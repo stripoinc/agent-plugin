@@ -60,8 +60,8 @@ Other clients with an authenticated Stripo MCP connection can load `skills/` fro
 ## Data and external services
 
 The agent calls the authorized Stripo MCP server: it reads the email's structure and element
-settings, changes the email with explicit operations, and receives screenshots as temporary
-PNG links that the agent opens with its host's own tools. The plugin ships no scripts or file
+settings, changes the email with explicit operations, and receives screenshots as PNG
+images in the tool's answer, with temporary links for hosts that do not show them. The plugin ships no scripts or file
 helpers.
 
 Stripo image generation/editing consumes the project's image quota. Image jobs receive the

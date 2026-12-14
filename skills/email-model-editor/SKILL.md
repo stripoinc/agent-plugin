@@ -23,10 +23,10 @@ raw element ids; `get_document_element_state` and `patch_document_state` address
 its level prefix (`block.<id>`, `structure.<id>`, `stripe.<id>`, `column.<id>`,
 `container.<id>`) or by a fixed address (`metadata`, `resources`, `settings`,
 `settings.<section>`). The email's content comes back inline, and `get_screenshot`
-returns the PNG images in its answer: look at them. Its `screenshots` list also gives a temporary
-`downloadUrl` of each PNG: when the answer shows no images, get the PNGs from there in whatever way
-your environment allows. If you saw neither, say that the visual check was not done; never claim it
-from the links.
+with `includeImages=true` returns the PNG images in its answer: look at them. Its `screenshots`
+list also gives a temporary `downloadUrl` of each PNG: when the answer shows no images, get the
+PNGs from there in whatever way your environment allows. If you saw neither, say that the visual
+check was not done; never claim it from the links.
 
 | Stage | Read when needed |
 | --- | --- |
@@ -37,7 +37,7 @@ from the links.
 ## Workflow
 
 1. `get_document_state_rules`.
-2. `get_screenshot` of the target and `get_document_structure`: find the elements the request
+2. `get_screenshot` (`includeImages=true`) of the target and `get_document_structure`: find the elements the request
    names by their `preview` and position. Ask when the request is ambiguous between several
    elements.
 3. `get_document_element_state(id, ids)` for the elements you change, when the change depends
@@ -45,7 +45,7 @@ from the links.
 4. `patch_document_state` with only the operations the request needs: `update` sends only the
    changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
    small edit; for a larger one, structure first, then content.
-5. `get_screenshot` (`BOTH` unless the change is metadata only): look at the images and check the
+5. `get_screenshot` (`includeImages=true`, `BOTH` unless the change is metadata only): look at the images and check the
    result on them. A preheader or title change is checked with
    `get_document_element_state` on `metadata`.
 
