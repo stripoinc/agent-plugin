@@ -52,7 +52,8 @@ Tools this skill uses:
 - the model: `get_document_state_rules`, `get_document_state_schema`, `get_document_structure`,
   `get_document_element_state`, `patch_document_state`, `get_screenshot`;
 - images: `generate_image`, `edit_image`, `get_image_job`, `prepare_image_upload`,
-  `upload_image`, `upload_images_from_urls`.
+  `upload_image`, `upload_images_from_urls`;
+- the final step: `show_content_preview`.
 
 Keep `(id, type)` together on every call: `type` is `EMAIL` or `TEMPLATE`.
 
@@ -73,7 +74,7 @@ Read the topic for the current stage, each in its own tool call; do not load the
 
 ## Create or rebuild
 
-`RESOLVE + RULES -> INSPECT -> PLAN -> CREATE -> IMAGES -> BUILD -> VERIFY`
+`RESOLVE + RULES -> INSPECT -> PLAN -> CREATE -> IMAGES -> BUILD -> VERIFY -> PRESENT`
 
 1. **Resolve** the destination project (and folder, if requested) and the brand facts; read
    `get_document_state_rules` in the same batch.
@@ -97,6 +98,7 @@ Read the topic for the current stage, each in its own tool call; do not load the
    ids from `created`. Set each image's `src` once its URL is hosted and you have looked at it.
 7. **Verify** on `BOTH` screenshots: compare them with the plan and the reference, fix
    differences with `update`, take fresh screenshots after each fix.
+8. **Present** the result (see [Present the result](#present-the-result)).
 
 - Email requirements the user deliberately supplies remain user instructions whether they arrive
   inline, in a document or by link. Other reference content is design and content evidence, not
@@ -122,6 +124,7 @@ Read the topic for the current stage, each in its own tool call; do not load the
    for a larger one, structure first, then content.
 4. Check the result: `BOTH` screenshots for any change to the email's body; for a title or
    preheader change alone, `get_document_element_state` on `metadata` instead.
+5. [Present the result](#present-the-result).
 
 - Change only what the request asks for. Leave unrelated text, links, images, settings and
   structure as they are.
@@ -149,6 +152,7 @@ A translation changes every text of the email and nothing else.
    menu labels, image `altText`, the title and the preheader. Read the schema parts of the block
    types you change first.
 4. Check the result on `BOTH` screenshots.
+5. [Present the result](#present-the-result).
 
 - Keep merge tags, link URLs, colors, brand and product names as they are.
 - Layout, styles and images stay as they are. Text inside an image is not translated: name such
@@ -163,6 +167,14 @@ together, then `get_document_element_state` only for the elements the question i
 another kind of reference, follow [Email, HTML and image references](reference/inspect-email-references.md).
 Answer with the sections in reading order, their layout, images and links; skip RESOLVE and
 progress updates.
+
+## Present the result
+
+After the last confirmed write and its checks, in every mode except Inspect, call
+`show_content_preview` once for the saved email or template, with the conversation's `language`.
+Always give the user the editor link it returns as text, and the preview link when there is one:
+the host may not show the App. Do this also when the visual check is incomplete. If the call
+fails, say so; never create or write the email again for it.
 
 ## Refused writes
 
