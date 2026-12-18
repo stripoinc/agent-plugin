@@ -105,11 +105,13 @@ Read the topic for the current stage, each in its own tool call; do not load the
 ## Edit
 
 1. `get_document_state_rules`.
-2. `get_screenshot` (`includeImages=true`) of the target and `get_document_structure`: find the elements the request
-   names by their `preview` and position. Ask when the request is ambiguous between several
-   elements.
-3. `get_document_element_state(id, ids)` for the elements you change, when the change depends
-   on their current values (a color next to the current one, a text with inline markup you keep).
+2. `get_document_structure`: find the elements the request names by their `preview` and
+   position. Take `get_screenshot` (`includeImages=true`) first only when the request does not
+   make clear which part of the email to change and you need to see the email; in Edit this
+   replaces the opening screenshot of the rules' order of work. Ask when the request is still
+   ambiguous between several elements.
+3. `get_document_element_state(id, type, ids)` for every element you are about to change, unless
+   its current state is already in the conversation.
 4. `patch_document_state` with only the operations the request needs: `update` sends only the
    changed fields; `insert`, `move`, `duplicate`, `delete` change the structure. One call for a
    small edit; for a larger one, structure first, then content.
