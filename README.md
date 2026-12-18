@@ -78,8 +78,10 @@ See [Stripo privacy](https://stripo.email/privacy-policy/),
 
 ## Limits and maintenance
 
-Access depends on the selected project's permissions, available MCP tools and quotas. The plugin
-cannot change external name/project/folder metadata or rank emails by sending performance.
+Access depends on the selected project's permissions, available MCP tools and quotas. The skill
+sets an email's name, project and folder only when it creates one; renaming or moving existing
+content is left to the MCP tool `update_content`, outside the skill. The plugin cannot change the
+subject or sender, or rank emails by sending performance.
 Missing capabilities and incomplete visual checks are reported explicitly.
 
 The skill needs a Stripo MCP server that serves the operations tools (`get_document_state_rules`,

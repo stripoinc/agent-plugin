@@ -1,110 +1,94 @@
 # Reconstructing reference geometry
 
-For Exact image/HTML reconstruction, read this before writing the plan and use it again on
-the saved screenshots. Record the measurements and unresolved limitations in the plan. Measure the supplied source, not a resized tool thumbnail.
-Start from this request's reference. Do not search other thread directories for an earlier
-plan or reconstruction, or treat previous output as the original, unless the user explicitly
-identifies it as a reference. Packaged generic examples may illustrate syntax, not supply
-unmeasured geometry.
+For an Exact image/HTML reconstruction, read this before writing the plan and use it again on
+the saved screenshots. Record the measurements and unresolved limitations in the plan. Measure
+the supplied source, not a resized thumbnail. Work from this request's reference only; an earlier
+result is not the original unless the user says it is.
 
 ## Measure before building
 
-- Record each source image's actual pixel dimensions and the reference viewport/body width.
-  For HTML, inspect explicit widths, padding, backgrounds, media queries, and vertical
-  alignment; use computed values only when a renderer is available. Without source PNGs,
-  record CSS-derived layout as inferred rather than measured pixels and continue the plan.
-  For screenshots, measure the body edges and the section boundaries.
-- List each logical row in reading order, including its desktop columns and mobile order.
-  Each repeated item must keep its image/title/description/CTA together. Use one structure
-  per repeated row, not one column containing all titles and another containing all copy.
-  One image holding several unrelated image rows loses their editable alignment and mobile
-  ordering; use the individual visuals instead.
-- Record outer canvas, stripe outside the body, body fill, and inner panel fill separately.
-  Record content insets at their actual parent, column widths, gutters, vertical alignment,
-  image bounds, corner radius, and CTA width mode at both supplied breakpoints.
-- Inventory the whole artwork, including bottom edges, rounded corners, shadows, ornamental
-  strips, and whitespace that establishes alignment. For tall screenshots, inspect short
-  sections rather than estimating from a whole-email thumbnail.
+- Record each source image's pixel size and the reference's body width. For HTML, read explicit
+  widths, padding, backgrounds, media queries and vertical alignment; without source images,
+  record this layout as inferred from code, not measured. For screenshots, measure the body edges
+  and the section boundaries.
+- List each logical row in reading order with its desktop columns and mobile order. A repeated
+  item keeps its image, title, description and button together: one structure per repeated row,
+  not one column of all titles next to one column of all descriptions. One image holding several
+  unrelated rows loses their editable alignment and mobile order; use the individual visuals.
+- Record the outer page, the stripe outside the body, the body fill and inner panel fills
+  separately. Record content insets at their actual parent, column widths, gutters, vertical
+  alignment, image bounds, corner radius and button width mode at both breakpoints.
+- Inventory the whole artwork, including bottom edges, rounded corners, shadows, ornamental strips
+  and whitespace that sets alignment. Inspect tall screenshots in short sections rather than
+  estimating from a thumbnail of the whole email.
 - Give every hosted image its own descriptive name. After hosting, compare the saved image's
   bounds and composition on the screenshot with the source.
 
-## Map measurements to native fields
+## Map measurements to the model
 
-Do not rely on insert defaults to infer the source design. Read the field definitions in the
-schema part from `get_document_state_schema(parts)` when a field is unfamiliar; use the smallest supported
-representation that preserves the visible relationship.
-The target's existing settings are not a visual reference. Its button borders, heading alignment
-and other defaults must not leak into a reconstruction. Set the desired general settings from the
-actual source explicitly.
+Do not rely on insert defaults or on the target's existing settings: its button borders, heading
+alignment and other defaults must not leak into a reconstruction. Set the general settings from
+the source explicitly. Look up an unfamiliar field in its schema part and use the smallest
+representation that keeps the visible relationship.
 
 | Reference relationship | Native representation |
 | --- | --- |
-| Outer page versus centered body band | `settings.general.lightTheme.backgroundColor`, stripe `stripeBackgroundColor` (outside the body), and `contentBackgroundColor` (inside) are separate. Do not assign a body band color to the outside stripe unless the source bleeds across the viewport. |
-| Text on a photo or colored panel | Keep the photo as the correct structure/container background and use transparent child text backgrounds. Preserve its measured content width, position, height through content/padding, and overlay text. A separate image followed by text is a different layout. Clear stale background images when replacing a layer. |
-| Edge-to-edge image next to inset copy | Keep outer structure padding at zero; put the inset on the text container. Set container vertical alignment from the source. A structure inset shrinks both columns. |
-| Repeated paired items | One structure per pair, with the paired blocks inside its columns. Inspect mobile reading order and use inversion only where the source requires it. |
-| Product images on a shared visual baseline | Preserve each image's source canvas/whitespace or map its individual offset. Images of different heights with top alignment do not preserve the source baseline. |
-| Circular or rounded image | Set native image border radius; preserve baked corners and the complete silhouette. |
-| Fixed versus fluid image | Set `size.desktop`, `size.mobile`, and `responsiveMobile` deliberately. A stacked column gets the mobile body width: do not proportionally shrink the image a second time. |
-| Content-width CTA | Set `fitContainer` explicitly for both breakpoints. A short source CTA must not stretch to the full mobile container. If source buttons share a fixed visual width but labels differ, size each button's horizontal padding separately and verify the saved width. |
-| Heading alignment | Check both block alignment and `settings.headings.h1`…`h6.textAlign.mobile`, which can override the block on mobile; `null` means no override. |
-| Short divider | Use a fixed pixel line width and explicit alignment; `100%` means the full container. |
-| Social row above legal copy | Keep it a separate row at the measured width; do not squeeze it into an unrelated legal-text column. |
+| Outer page versus centered body band | The general background, the stripe background (outside the body) and the stripe content background (inside) are separate. Do not paint the body band color outside unless the source bleeds across the viewport. |
+| Text on a photo or colored panel | Put the photo on the structure or container background and keep child text backgrounds transparent. Keep its measured content width, position and height (through content and padding). A separate image followed by text is a different layout. Clear stale background images when replacing a layer. |
+| Edge-to-edge image next to inset copy | Keep the structure's padding at zero and put the inset on the text container; set the container's vertical alignment from the source. A structure inset shrinks both columns. |
+| Repeated paired items | One structure per pair, with the paired blocks in its columns. Check the mobile reading order and invert the containers only where the source requires it. |
+| Product images on a shared baseline | Keep each image's source canvas and whitespace, or map its individual offset. Images of different heights aligned to the top do not keep the source baseline. |
+| Circular or rounded image | Use the image's native radius; keep baked corners and the complete silhouette. |
+| Fixed versus fluid image | Set the desktop and mobile sizes and mobile responsiveness deliberately. A stacked column already gets the mobile body width: do not shrink the image a second time. |
+| Content-width button | Set fit-to-container explicitly for both breakpoints. A short source button must not stretch to the full mobile width. If source buttons share a visual width but their labels differ, size each one's horizontal padding and check the saved width. |
+| Heading alignment | Check both the block alignment and the shared heading level's mobile alignment, which can override the block on mobile. |
+| Short divider | A fixed pixel line width with explicit alignment; `100%` means the full container. |
+| Social row above legal copy | A separate row at the measured width, not squeezed into the legal-text column. |
 
-Sum insets through stripe, structure, container, and block. Adding the same gutter twice is a
-layout error. Never flatten native text/controls to an image just to match a screenshot.
-Check the backgrounds note in the editor behaviour of the rules for background placement and
-sizing; verify the saved photo crop and text contrast against the source.
+Sum insets through stripe, structure, container and block; adding the same gutter twice is a
+layout error. Never turn native text or controls into an image to match a screenshot. For
+background placement and sizing, follow the editor behaviour in the rules, then check the saved
+photo crop and text contrast against the source.
 
-For desktop two-column image/quote rows, check `structure.settings.responsiveMobile` in the
-saved mobile preview. If it is false, text can remain in a narrow column and wrap vertically;
-enable stacking and set inversion deliberately to keep each image with its own quote. Check
-text contrast against the actual saved panel; follow [Color consistency](color-consistency.md)
-for its native and inline colors. If the source has decorative social icons but supplies no link destinations, use the native
-social block and disclose that its destinations remain unverified.
-When a desktop row of cards or counters stacks on mobile, set each container's mobile vertical
-padding from the source mobile design. Reusing large desktop top/bottom padding on every stacked
-column multiplies the total section height. Keep outer stripe color separate from the centered
-content color when the source shows visible gutters around a tinted panel.
-Count vertical padding on each text block as well as each container in mobile-stacked columns.
-An 18px bottom inset on every heading adds 72px to a four-column counter row after stacking,
-even when the heading's HTML margin is zero. Set the mobile block padding independently from
-desktop and compare the saved section height with the source mobile image.
-Represent horizontal separators with a native border or a full-width text span with a one-pixel
-top border and a nonbreaking space. Repeated `━`/`─` characters form one unbreakable text run;
-they can expand the entire mobile email table and push other columns off-screen.
-Follow the editor behaviour in the rules for compiler overrides of mobile font sizes and column
-widths. Verify compact dividers and label/value rows on the saved mobile screenshot, not just in
-the element state.
+**Mobile pitfalls.**
 
-`responsiveMenu` controls stacking; it does not establish an interactive hamburger menu.
-Check the actual model capability for collapsed navigation. A static hamburger glyph with
-hidden links is not a working substitute. Report unsupported behavior and the visible
-difference instead of claiming a faithful mobile match.
+- A desktop two-column image/quote row with mobile responsiveness off keeps the text in a narrow
+  column on mobile. Turn stacking on and set inversion deliberately so each image stays with its
+  own quote. Check text contrast on the actual saved panel ([Color consistency](color-consistency.md)).
+- When a row of cards or counters stacks on mobile, set each container's mobile vertical padding
+  from the source mobile design. Desktop top/bottom padding repeated on every stacked column
+  multiplies the section's height. Count each text block's vertical padding too: an 18px bottom
+  inset on every heading adds 72px to a four-column counter row after stacking, even when the
+  heading's HTML margin is zero. Compare the saved section height with the source mobile image.
+- Keep the outer stripe color apart from the centered content color when the source shows gutters
+  around a tinted panel.
+- Make horizontal separators with a native border, never with repeated `━`/`─` characters: they
+  form one unbreakable run and can widen the whole mobile email.
+- The rules' editor behaviour describes how mobile font sizes and column widths are overridden.
+  Check compact dividers and label/value rows on the saved mobile screenshot, not only in the
+  element state.
+- Menu stacking on mobile is not an interactive hamburger menu. A static hamburger glyph with
+  hidden links is no substitute: report the unsupported behaviour and the visible difference.
+- Decorative social icons without supplied destinations: use the native social block and say that
+  its links are unverified.
 
 ## Verify the saved email by region
 
-Use the structure and screenshots read after the same write. Remove preview UI/chrome only when its
-bounds are identified; preserve the email canvas. Compare at the same CSS/body scale without
-stretching either image to equal height. If source HTML and a working host renderer are
-available, render it at the saved preview's viewport width. If source rendering is unavailable,
-compare the saved model and target PNGs with the inspected HTML/CSS, and mark source pixel
-comparison unverified; do not ask for source PNGs solely to continue. If only a desktop
-screenshot is supplied, mobile can be reviewed for defects, but cannot be claimed to match an
-unseen source.
+Use the structure and screenshots read after the same write. Compare at the same width without
+stretching either image to the other's height. If you can render the source HTML in your
+environment, render it at the screenshot's width; otherwise compare the saved model and
+screenshots with the HTML/CSS and mark the source comparison unverified. With only a desktop
+source, review mobile for defects but do not claim it matches an unseen source.
 
-When source PNGs exist, compare the source and saved screenshots section by section: the hero,
-each repeated-row pattern, colored bands, CTAs and footer. Check row/column order, insets, image edges, backgrounds,
-alignment, overlays, element sizes, and mobile stacking. Look at the lower half of long
-emails too. Text or image counts and a successful save do not
-establish layout fidelity. Font substitution can be disclosed independently; it does not
-justify a different topology, clipped image, missing label, or misplaced CTA.
+With source images, compare section by section: the hero, each repeated-row pattern, colored
+bands, buttons and the footer. Check row and column order, insets, image edges, backgrounds,
+alignment, overlays, element sizes and mobile stacking, including the lower half of long emails.
+Counts of texts or images and a successful save do not prove layout fidelity. A substituted font
+can be disclosed on its own; it does not excuse a different topology, a clipped image, a missing
+label or a misplaced button.
 
-Keep a short review per region: source measurement, saved measurement, pass/defect/unverified,
-and remaining cause. Fix every
-observed repairable layout defect on the same draft and inspect fresh desktop/mobile screenshots.
-Report persistence and visual fidelity separately in the final result. If a defect remains,
-say `saved, visual defects unresolved` and identify it. A claimed model limitation requires
-a concrete missing field or rejected minimal change with read-back evidence, not a failed
-first attempt. After a failed repair, read the live state before retrying and report the
-actual service error; never repeat an identical rejected payload blindly.
+Keep a short review per region: source measurement, saved measurement, pass/defect/unverified and
+the cause. Fix every repairable defect in the same draft and look at fresh desktop and mobile
+screenshots. Report the saving and the visual fidelity separately; if a defect remains, say
+`saved, visual defects unresolved` and name it. Call something a model limitation only with a
+concrete missing field or a refused minimal change to show for it, not after one failed attempt.

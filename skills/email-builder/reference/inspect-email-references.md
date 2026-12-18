@@ -1,55 +1,50 @@
 # Email, HTML and image references
 
-Read this topic during INSPECT when the reference is a live email or template, HTML/CSS, an
-image or screenshot, or a Figma export. The rest of INSPECT stays in
-[Resolve and inspect](resolve-and-inspect.md).
+Read this during INSPECT when the reference is a live email or template, HTML/CSS, an image or
+screenshot, or a Figma export. The rest of INSPECT is in [Resolve and inspect](resolve-and-inspect.md).
 
-## Acquire
+## Read the reference
 
-Source PNGs are preferred evidence, not a prerequisite for continuing from an authorized
-HTML/CSS reference. Try `get_screenshot` for a live Stripo email or template; a missing local browser
-does not make remote MCP previews unavailable. For HTML/CSS without usable source previews,
-try the host's documented renderer unless it is already known to be unavailable. If the
-browser, renderer, or image-viewing capability is missing or unsupported, continue from the
-source HTML/CSS and available native model. Do not repeat a known capability failure, install
-a browser, or ask the user to provide PNGs solely to proceed. Retry a transient preview failure
-once; never treat an authorization denial as permission to use another acquisition path.
+**A live Stripo email or template.** Read `get_screenshot` (`BOTH`) and `get_document_structure`,
+together with the RESOLVE reads, then `get_document_element_state` for the elements whose exact
+copy, links, colors or asset URLs you reuse. This native model is the best evidence.
 
-For a live Stripo reference, read `get_screenshot` (`BOTH`, `includeImages=true`), `get_document_structure` and,
-for the elements you reuse, `get_document_element_state`, together with the RESOLVE reads that do
-not depend on them. Prefer this native model. If the reference has no model, use
-`get_content(includeHtml=true)` and open the temporary HTML link they return. Read HTML together with embedded and separately supplied CSS; a separate CSS
-file is not required when the provider returns self-contained HTML. Export JSON is an export
-envelope, not proof of a native editor model. Inspect inline styles, media queries, image URLs and links, and reconstruct them as native
-blocks. This fallback applies to all three regimes.
-An authorization error is not a missing model; respect it. Retry a temporary acquisition failure
-once before reporting it. Use only exports covered by the existing authorization.
+**Without a native model** (an email from another provider, or a Stripo item the structure tools
+cannot read), use its HTML: for a Stripo item, `get_content(includeHtml=true)` and open the
+temporary `htmlUrl` it returns. Read the HTML with its embedded and separately supplied CSS:
+inline styles, media queries, image URLs and links. Rebuild what you find as native blocks; never
+carry scripts or raw HTML blocks into the email.
+
+**An image, screenshot or Figma export.** Use the supplied or exported images; infer only what is
+visible.
+
+Look at every source image you have. When the source cannot be seen as an image, work from its
+HTML/CSS and note in the plan that the layout is inferred from code, not observed. Do not install
+software or ask the user for PNGs only to continue. Retry a temporary failure once; an
+authorization error is final and is not a reason to try another way in.
 
 ## Examine
 
-Look at the available screenshots. Use the native model for exact copy, links and asset
-URLs. For an image or Figma reference, use its supplied or authorized exported
-images. When source PNGs cannot be obtained or inspected and HTML/CSS is available, examine it:
-content and section order, table/column structure, explicit widths and spacing, typography,
-colors, backgrounds, assets, links, and responsive rules. Record the fallback and its cause in the plan; distinguish declared styles and inferred layout from observed rendering.
-Continue building from that evidence without claiming a visual or pixel comparison. This
-fallback applies to all three regimes, including Exact; it does not establish an exact visual
-match. Source rendering or HTML inspection never verifies the saved target email.
+From the screenshots and the model or HTML, record what the plan needs: content and section
+order, rows and columns, explicit widths and spacing, typography, colors and backgrounds, assets,
+links and the mobile behaviour. Use the native model or the HTML for exact copy, links and asset
+URLs, not the picture.
 
-## Verify an Exact reproduction
+## Compare an Exact reproduction
 
-During VERIFY, in addition to the screenshot checks of the saved email:
+During VERIFY, in addition to the checks of the saved email:
 
-For **Exact**, when source PNGs are available, compare screenshot to screenshot against the original source
-at matching viewport widths.
-Check content order, section dimensions, colors, typography, spacing, image crops, alignment,
-and mobile stacking. Correct visible differences in the same draft and repeat the comparison.
-Use side-by-side views or an overlay; a pixel-diff score alone cannot establish fidelity.
-If only one source viewport is available, compare that viewport and separately inspect the
-other target layout, stating that its source comparison is unavailable. If perfect reproduction
-is impossible, keep the closest editable result and report the specific differences and causes
-(for example an unavailable font, asset, or unsupported layout). Do not claim an exact match
-or silently change to Tailored or Creative.
-When source PNGs are unavailable, compare the saved model and available target previews with
-the inspected source HTML/CSS and report that source visual fidelity is unverified. Continue
-the saved-target checks of the skill's VERIFY step; missing source PNGs do not require another user-supplied artifact.
+- **Source images available**: compare the source and the saved screenshots side by side at the
+  same width (`get_screenshot` renders desktop in a 1440 px window and mobile at 390 px). Check
+  content order, section sizes, colors, typography, spacing, image crops, alignment and mobile
+  stacking; fix visible differences in the same draft and compare again. A pixel-difference score
+  alone does not prove fidelity.
+- **Only one source viewport**: compare that one; check the other layout for defects only and say
+  that it has no source to compare with.
+- **No source images**: compare the saved model and screenshots with the HTML/CSS and report that
+  visual fidelity to the source is unverified.
+
+If an exact reproduction is impossible, keep the closest editable result and report each
+difference with its cause (an unavailable font, asset or unsupported layout). Do not claim an
+exact match or silently change to Tailored or Creative. Inspecting the source never verifies the
+saved email: the saved email is checked on its own screenshots.

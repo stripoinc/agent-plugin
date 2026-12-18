@@ -1,79 +1,60 @@
 # Color consistency
 
-This is the shared color contract for email creation and editing. Read it before planning
-colors or changing text markup, colors, backgrounds, or inserting text. Record the plan with the
-email's plan in the conversation.
+Read this before planning colors or changing text, button or background colors. Keep the color
+plan with the email's plan in the conversation. Field names and their semantics come from the
+schema parts named below; how the editor applies colors comes from the editor behaviour in the
+rules.
 
 ## Choose foreground/background pairs
 
-For each affected section or scope, choose its actual background together with body, heading,
-link, and CTA text colors. Include the CTA fill and any intended dark-theme pairs. Reuse coherent
-pairs from the authorized reference or Business Profile, keeping their roles together, and
-choose legible combinations where design choices are allowed. Preserve unrelated local
+For each section or scope you touch, choose its actual background together with the body,
+heading, link and button text colors and the button fill, plus any intended dark-theme pairs.
+Reuse coherent pairs from the reference or the Business Profile, keeping their roles together,
+and choose legible combinations where the design is yours to choose. Keep unrelated local
 exceptions and shared theme values.
 
-Resolve the painted surface through the relevant parent layers. Transparent exposes the
-underlying layer; it does not mean white. Keep the outer page, stripe gutters, centered body,
-and local panels distinct. Image-backed, gradient, or unresolved surfaces need visual evidence;
-do not substitute a guessed solid color to claim a contrast check passed.
+Find the painted surface through the parent layers. Transparent shows the layer below; it does
+not mean white. Keep these layers apart:
 
-Use the native fields for the intended scope:
-
-| Role | Native fields |
+| Role | Where it lives (schema part) |
 | --- | --- |
-| Outer page | `settings.general.lightTheme.backgroundColor` |
-| Stripe gutters / centered body | Stripe `settings.stripeBackgroundColor` / `settings.contentBackgroundColor` |
-| Local panel | Structure/container `settings.backgroundColor` |
-| Text block | Block `settings.fontColor` and semantic inline treatments in `content` |
-| Area text / links | `settings.stripes.lightTheme.<area>.fontColor` / `linkColor` |
-| Shared heading level | `settings.headings.lightTheme.h1.fontColor` (likewise `h2` through `h6`) |
-| CTA text / fill | Button block `settings.fontColor` / `backgroundColor`; shared defaults use `settings.buttons.lightTheme.fontColor` / `buttonColor` |
+| Outer page | general background (`settings.general`) |
+| Stripe gutters / centered body | stripe background outside the body and content background inside it (`stripe`) |
+| Local panel | structure or container background (`structure`, `container`) |
+| Text block | the text block (`text`) |
+| Area text and links | text and link colors of the header, content, footer and info areas (`settings.stripes`) |
+| Shared heading level | heading colors per level (`settings.headings`) |
+| Button text and fill | the button block (`button`); shared defaults in `settings.buttons` |
 
-A theme font-color edit does not imply that every heading, button, or local exception has that
-color. Do not change a shared heading level to repair one local exception. Keep link colors as
-a separate role, including existing anchor and nested inline styles.
+Image-backed, gradient or unresolved surfaces need visual evidence; do not substitute a guessed
+solid color to claim a contrast check passed. A theme color change does not mean every heading,
+button or local exception has that color. Do not change a shared heading level to repair one
+local exception. Links are a role of their own.
 
-## Keep native and inline colors consistent
+## Text colors
 
-There is no universal inline-over-block precedence rule for a write: how the editor applies a
-text block's `fontColor` to inline colors is described in the editor behaviour of the
-`get_document_state_rules` rules. CSS specificity alone does not predict the saved result.
+How to color a text block or a part of it is in the schema part `text` and the editor behaviour
+of the rules; read them before changing text colors. Keep intentional multicolor text, never
+recolor a whole block to fix one part of it, and a content-only edit keeps the text's colors.
 
-For uniform-color text, explicitly supply the intended native `settings.fontColor` and remove
-or align conflicting inline `color` declarations in `content`, preserving unrelated markup,
-links, and text.
+Do not flatten the design to pass a check. Report a color treatment you could not keep instead of
+inventing a workaround.
 
-Keep intentional multicolor text distinct from accidental contradictions. During an existing
-block's content-only edit, preserve its inline treatments and acquired `fontColor`; do not issue
-an unrelated block-wide recolor. Do not flatten the design to
-pass a check. Report an unresolved required treatment instead of inventing a persistence
-workaround.
+Check light and authored dark colors separately. Do not invent dark settings where the schema
+has none, or promise that every email client leaves light colors unchanged.
 
-Inspect relevant `lightTheme` and authored `darkTheme` pairs separately. The shared dark fields
-mirror their light counterparts; `null` means no authored dark override. Enabled dark rules can
-use `!important` to override ordinary inline colors. Do not invent block-level dark settings or
-promise that every email client will leave light-theme colors unchanged.
+## Check before the final screenshots
 
-## Check the result before the final screenshots
+Read the affected elements with `get_document_element_state`, including the defaults the server
+set on insert, and the parent and theme backgrounds that paint behind them.
 
-Read the affected elements' full settings and content with `get_document_element_state`,
-including the defaults the server set on insert. Check the affected parent and theme backgrounds
-as well.
+- Compare equivalent color values, not their spellings.
+- Check the chosen pairs, button fills and authored dark overrides. Calculate contrast for known
+  opaque solid pairs; an unknown or image-backed surface is not a passing static check.
+- Fix accidental contradictions with `update`. A successful write is not a color audit.
 
-- Check native/inline agreement for uniform-color text while preserving intentional multicolor
-  and link treatments. Compare equivalent color values rather than raw spellings.
-- Check the selected foreground/background pairs, CTA fills, and authored dark overrides.
-  Calculate contrast for known opaque solid pairs. Unknown or image-backed surfaces are not a
-  passing static contrast check.
-- Fix accidental contradictions with `update` operations. A successful write and short
-  previews do not establish color consistency or readability; do not treat them as a color
-  audit.
+Check every element in the scope, but report only the counts checked, the conflicts and the
+unresolved surfaces, not every passing pair. Never hide a failed or skipped check.
 
-Evaluate every element in that scope, but report only the checked counts, conflicts and
-unresolved surfaces, not every passing pair. Report unresolved evidence explicitly; a compact
-result must not hide a failed or skipped check.
-
-Keep this check scoped to the planned creation/rebuild or affected edit. Beyond reading the
-affected elements, it does not add screenshots or a full verification cycle to a focused edit. Preserve the
-workflow's existing final visual checks for full builds/rebuilds and requested verification,
-including image-backed text and client-dependent rendering.
+This check covers only the planned build or the edited elements. It adds reads, not screenshots:
+the screenshots are the ones the mode already takes.
