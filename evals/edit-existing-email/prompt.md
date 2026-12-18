@@ -1,5 +1,5 @@
 ---
-description: A bounded change to a named email routes to email-model-editor.
+description: A bounded change to a named email starts the email-builder skill.
 tags: [smoke, routing]
 plugins: ["../.."]
 max_turns: 6

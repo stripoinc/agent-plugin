@@ -1,4 +1,0 @@
-interface:
-  display_name: "Email From Reference"
-  short_description: "Create Stripo emails from text or other references"
-  default_prompt: "Use $email-from-reference to create and save an editable Stripo email. Default to Creative; when no reference is supplied, first author a text reference with the proposed structure and copy using the user's goal and verified brand context. Then build it with Stripo MCP operations and check the saved result on desktop and mobile screenshots."

@@ -1,5 +1,5 @@
 ---
-description: A website as the brand reference, without the product name, routes to email-from-reference.
+description: A website as the brand reference, without the product name, starts the email-builder skill.
 tags: [routing, indirect]
 plugins: ["../.."]
 max_turns: 6

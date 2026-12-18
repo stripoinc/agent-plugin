@@ -1,5 +1,5 @@
 ---
-description: Raw HTML of an old email, without the product name, routes to email-from-reference rather than the editor.
+description: Raw HTML of an old email, without the product name, starts the email-builder skill.
 tags: [routing, indirect]
 plugins: ["../.."]
 max_turns: 6

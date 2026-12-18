@@ -1,4 +1,0 @@
-interface:
-  display_name: "Email Model Editor"
-  short_description: "Edit existing Stripo emails"
-  default_prompt: "Use $email-model-editor to edit an existing Stripo email with Stripo MCP operations and check the saved result on desktop and mobile screenshots."

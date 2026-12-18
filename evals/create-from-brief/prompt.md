@@ -1,5 +1,5 @@
 ---
-description: A brief for a new email routes to email-from-reference.
+description: A brief for a new email starts the email-builder skill.
 tags: [smoke, routing]
 plugins: ["../.."]
 max_turns: 6

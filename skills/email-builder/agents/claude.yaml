@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stripo Email Builder"
+  short_description: "Create and edit Stripo emails"
+  default_prompt: "Use $email-builder to create a new editable Stripo email or edit an existing one. For a new email default to Creative; when no reference is supplied, first author a text reference with the proposed structure and copy using the user's goal and verified brand context. Work with Stripo MCP operations and check the saved result on desktop and mobile screenshots."

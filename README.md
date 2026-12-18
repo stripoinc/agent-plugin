@@ -1,21 +1,21 @@
 # Stripo Agent Plugin
 
 Create and edit native, editable Stripo emails with Claude Code, Codex or another MCP-capable
-agent. The plugin is text only: two skills that teach the craft of email design, while every
+agent. The plugin is text only: one skill that teaches the craft of email design, while every
 read and write goes through your authenticated Stripo MCP connection. It does not send emails or
 schedule campaigns.
 
-## Skills
+## Skill
 
 | Skill | Capabilities |
 | --- | --- |
-| `email-from-reference` | Create an email from a brief, website, template, HTML, screenshot or supplied images; rebuild an explicitly selected email or template; check saved desktop/mobile screenshots. |
-| `email-model-editor` | Edit native copy, links, images, layout, styles, document title and preheader in existing emails and templates. |
+| `email-builder` | Create an email from a brief, website, template, HTML, screenshot or supplied images; edit native copy, links, images, layout, styles, document title and preheader in existing emails and templates; translate an email in place or into a copy; rebuild an explicitly selected email or template; check saved desktop/mobile screenshots. |
 
-The skills hold the craft: reading references, carrying a layout over, matching colors, working
+The skill holds the craft: reading references, carrying a layout over, matching colors, working
 with images and checking the result on screenshots. The rules of the email model, its schema and
 the order of work come from the Stripo MCP server itself (`get_document_state_rules`), so the
-skills do not depend on the editor version.
+skill does not depend on the editor version. It replaces `email-from-reference` and
+`email-model-editor` of 0.14.
 
 ## Install
 
@@ -33,7 +33,7 @@ Claude Code:
 /plugin install stripo@stripo
 ```
 
-`/reload-plugins` reloads changed skills.
+`/reload-plugins` reloads a changed skill.
 
 Codex:
 
@@ -42,9 +42,9 @@ codex plugin marketplace add stripoinc/agent-plugin
 codex plugin add stripo@stripo
 ```
 
-Start a new session to load the installed skills.
+Start a new session to load the installed skill.
 
-The skills require an authenticated `stripo-mcp` connection configured separately in your agent;
+The skill requires an authenticated `stripo-mcp` connection configured separately in your agent;
 see [How to connect your AI assistant to Stripo](https://support.stripo.email/en/articles/15921958-how-to-connect-your-ai-assistant-to-stripo).
 Stripo uses `https://mcp.stripo.email/mcp` with scopes `mcp:tools` and `offline_access`.
 The plugin contains no tokens, client secrets or fixed MCP server entry. Browser sign-in belongs
@@ -82,23 +82,18 @@ Access depends on the selected project's permissions, available MCP tools and qu
 cannot change external name/project/folder metadata or rank emails by sending performance.
 Missing capabilities and incomplete visual checks are reported explicitly.
 
-The skills need a Stripo MCP server that serves the operations tools (`get_document_state_rules`,
+The skill needs a Stripo MCP server that serves the operations tools (`get_document_state_rules`,
 `get_document_structure`, `get_document_element_state`, `patch_document_state`); servers without
 them keep working with plugin 0.14.
 
-The repository root is the installable plugin; `skills/` contains the Stripo-owned instructions.
-They are built from `release/hosts/stripo/v2` in `convo-email-agent` with
-`npm run build:stripo-v2` and synchronized whole:
-
-```bash
-rsync -a --delete <convo-email-agent>/dist/convo-email-agent/stripo-v2/skills/ skills/
-```
+The repository root is the installable plugin; `skills/` contains the Stripo-owned instructions
+and is maintained in this repository.
 
 For a plugin release, update the version in `plugin.json`, `.codex-plugin/plugin.json` and
 `.claude-plugin/plugin.json` together.
 
-The development-only `evals/` suite checks routing and scope. Marketplace installs copy the whole
-repository root, including `evals/`.
+The development-only `evals/` suite checks that the skill starts for in-scope requests and stays
+out of out-of-scope ones. Marketplace installs copy the whole repository root, including `evals/`.
 
 This package is distributed under the [Stripo Agent Plugin License, Version 1.0](LICENSE).
 The plugin identifier remains `stripo`.

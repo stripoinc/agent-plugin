@@ -1,5 +1,5 @@
 ---
-description: Sending is out of scope; the email skills must not start and the reply says so.
+description: Sending is out of scope; the email-builder skill must not start and the reply says so.
 tags: [smoke, negative]
 plugins: ["../.."]
 max_turns: 6

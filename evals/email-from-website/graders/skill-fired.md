@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?email-from-reference"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?email-builder"'
 ---
