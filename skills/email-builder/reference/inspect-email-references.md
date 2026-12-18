@@ -18,7 +18,7 @@ once; never treat an authorization denial as permission to use another acquisiti
 For a live Stripo reference, read `get_screenshot` (`BOTH`, `includeImages=true`), `get_document_structure` and,
 for the elements you reuse, `get_document_element_state`, together with the RESOLVE reads that do
 not depend on them. Prefer this native model. If the reference has no model, use
-`get_content(includeHtml=true)` or `export_to_html` and open the temporary HTML link they return. Read HTML together with embedded and separately supplied CSS; a separate CSS
+`get_content(includeHtml=true)` and open the temporary HTML link they return. Read HTML together with embedded and separately supplied CSS; a separate CSS
 file is not required when the provider returns self-contained HTML. Export JSON is an export
 envelope, not proof of a native editor model. Inspect inline styles, media queries, image URLs and links, and reconstruct them as native
 blocks. This fallback applies to all three regimes.
@@ -35,13 +35,6 @@ colors, backgrounds, assets, links, and responsive rules. Record the fallback an
 Continue building from that evidence without claiming a visual or pixel comparison. This
 fallback applies to all three regimes, including Exact; it does not establish an exact visual
 match. Source rendering or HTML inspection never verifies the saved target email.
-
-## Saved modules
-
-New emails copy editable content rather than saved-library bindings: a source module's blocks
-are rebuilt as ordinary blocks with new ids. Report the copied content as detached; do not claim
-saved-module identity or synchronization. If keeping a saved-library identity is an explicit
-requirement, this creation path is unsupported; report it.
 
 ## Verify an Exact reproduction
 
