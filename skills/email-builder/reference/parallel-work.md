@@ -1,9 +1,10 @@
 # Parallel work
 
 This is the shared execution contract for email creation and editing. Read it before the first
-MCP call. Use one agent by default, with parallel tool calls
-for independent operations. Subagents are optional, only for large independent subtasks or
-separate reviews; their availability alone is not a reason to delegate.
+MCP call. Work in the main conversation by default, with parallel tool calls for independent
+operations. Subagents are optional and have two uses: studying references and waiting for
+asynchronous jobs, so that this work does not fill the main context. Everything else stays in the
+main conversation; a subagent's availability alone is not a reason to use one.
 
 ## Batch tool calls
 
@@ -22,10 +23,11 @@ after another. Parallel tool calls do not require a subagent.
 ## Overlap asynchronous jobs
 
 Start image jobs once the write target exists, and retain their ids. While they run, continue
-independent reference analysis, planning, the general settings and the skeleton in the same
-agent. Poll existing jobs at the provider's intervals and collect
+independent reference analysis, planning, the general settings and the skeleton in the main
+conversation. Poll existing jobs at the provider's intervals and collect
 results before expiry; do not leave jobs unpolled during a long step. If the host blocks until
-a tool returns, resume the workflow when it does; do not spawn a worker just to wait.
+a tool returns, resume the workflow when it does. The polling may go to a subagent, as described
+below.
 
 - Creation: write the skeleton and the text content while images render; image blocks keep
   their default `src` until the completed result is inspected, then one `update` sets `src`
@@ -35,23 +37,28 @@ a tool returns, resume the workflow when it does; do not spawn a worker just to 
 - CREATE and each `patch_document_state` call stay single and in workflow order; never run two
   writes for one email at once.
 
-## Optional delegation
+## Optional subagents
 
-Delegate only a large independent subtask or a separate review when the host supports it and
-the expected benefit justifies the extra context and coordination. Examples include inspecting
-a substantial set of references, measuring a complex Exact layout, or independently comparing saved
-desktop/mobile previews with the source or request. Routine image polling and
-inspection stay with the main agent; a long wait alone does not justify a worker.
+When the host supports subagents, they may take two kinds of work, to keep it out of the main
+context:
+
+- **Studying references**: a website, an email from another provider, HTML/CSS, images,
+  screenshots or a reference email. The subagent reads the source and returns only what the plan
+  needs: structure, copy, measurements, colors, asset URLs and destinations.
+- **Waiting for asynchronous jobs**: polling image jobs the main conversation has started until
+  each reaches a terminal status, and returning the status and the hosted URL of each.
+
+Everything else is done in the main conversation: resolving the target, planning, every write,
+the screenshot checks and talking to the user.
 
 The main conversation owns calls with remote effects: creating an email, hosting uploads,
-starting image jobs and writes. It records identities, checks
-worker results, decides retries and talks to the user. A worker does read-only or local work;
-it may collect already-started jobs as part of a delegated subtask only when [Images](images.md) allows it. It never starts, repeats or replaces calls with remote effects or asks
-the user; it returns facts and open questions, not decisions.
+starting image jobs and writes. It records identities, checks subagent results and decides
+retries. A subagent never starts, repeats or replaces a call with remote effects and never asks
+the user; it returns facts and open questions, not decisions. Collecting a job the main
+conversation started is the one such call it may make.
 
-Give each worker a compact, self-contained task: exact identifiers, tool names, only the topic
+Give each subagent a compact, self-contained task: exact identifiers, tool names, only the topic
 files it needs and the result shape. Assign each image job to one poller.
-If a worker returns without a terminal status or cannot reach the tools, take back its jobs and
-resume polling. Worker reviews narrow your checks but do not replace them: look at each image
-yourself before using it or reporting completion. Wait for any required worker result
-at the same image, write and verification join points above.
+If a subagent returns without a terminal status or cannot reach the tools, take back its jobs and
+resume polling. Look at each image yourself before using it or reporting completion. Wait for a
+required subagent result at the image and write join points above.
