@@ -3,8 +3,11 @@
 An image block shows the image at its `src`, a public HTTPS URL. An image comes from one of three
 places: an existing hosted URL (reuse it directly), an image the user supplied (host it in the
 write target's gallery), or Stripo AI (generate or edit one; the result is hosted in the gallery
-by the job itself). Inspection-only requests host nothing and start no image jobs. Arguments,
-limits and statuses are in the descriptions of the image tools; this topic covers how to use them.
+by the job itself). Reuse a URL directly only for PNG, JPEG or GIF: email clients do not reliably
+show WebP, AVIF or SVG, so pass such an image through `upload_images_from_urls`, which converts
+it, and use the URL it returns. Inspection-only requests host nothing and start no image jobs.
+Arguments, limits and statuses are in the descriptions of the image tools; this topic covers how
+to use them.
 
 ## Generate and edit images
 
@@ -58,13 +61,16 @@ changed prompt or references.
 
 Look at every completed image before using it: open its `image.url` in whatever way your
 environment allows. Check the requested content, the spelling of any text, branding for the
-regime, proportions and crop. If you cannot see it, say that the image was not checked. Tell the
-user which images are AI-generated.
+regime, proportions and crop. Compare an edited image with its source: the regions that should
+stay are unchanged, and so are the proportions unless the user asked to change them; never stretch
+a result to fit. If you cannot see it, say that the image was not checked. Tell the user which
+images are AI-generated.
 
 A completed image is in the gallery, not yet in the email: set it with an `update` of the image
-block's `src` (and `altText`). In an existing email, read the structure again after the job and
-check that the image block is still there; if it was deleted meanwhile, report the conflict. A
-failed write never starts another image job: reuse the URL.
+block's `src` (and `altText`). In an existing email, read the image block again after the job and
+check that it is still there with the `src` it had before; if it was deleted or its image was
+replaced meanwhile, report the conflict and do not overwrite it. A failed write never starts
+another image job: reuse the URL.
 
 ## Supplied images
 

@@ -29,8 +29,8 @@ when it does.
 
 - Image blocks keep their default `src` until the result is collected and you have looked at it;
   then one `update` sets `src` and `altText`.
-- In an edit, set the image after checking in a fresh structure that the image block still
-  exists.
+- In an edit, set the image only after checking that the image block is still there with its
+  earlier `src` ([Images](images.md#jobs-and-results)).
 - CREATE and every `patch_document_state` call stay single and in workflow order; never run two
   writes to one email at once.
 

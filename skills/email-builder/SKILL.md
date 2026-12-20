@@ -40,6 +40,9 @@ them; this skill does not repeat them. Read the rules once per session, before y
 anything; read them and the element's schema part again when a write is refused for an unknown
 field or a wrong value format.
 
+If the Stripo MCP is not connected or not authenticated, stop and point the user to
+[How to connect your AI assistant to Stripo](https://support.stripo.email/en/articles/15921958-how-to-connect-your-ai-assistant-to-stripo).
+
 Change the text and formatting of a text block through its `content` (HTML), even where the rules
 or the schema prefer `richContent`; use `richContent` only when a `content` change fails and the
 schema part `text` of this editor offers it.
@@ -81,10 +84,12 @@ Read the topic for the current stage, each in its own tool call; do not load the
 2. **Inspect** the references. For a rebuild, also take a screenshot and the structure of the
    named target.
 3. **Plan** the email in the conversation, short: goal, audience and primary action; sections in
-   reading order with their purpose and draft copy; rows and columns on desktop and mobile;
-   color pairs; images and where each comes from; link destinations and required footer content;
-   facts still missing. Keep the plan within what the rules let you insert. Without a reference,
-   you write the plan yourself from the goal and verified brand facts; say so.
+   reading order with their purpose and draft copy, including the headline and button labels;
+   visual direction: logo, typography, spacing, color pairs and the idea of the main visual; rows
+   and columns on desktop and mobile; images and where each comes from; link destinations and
+   required footer content; facts still missing. Keep the plan within what the rules let you
+   insert. Without a reference, you write the plan yourself from the goal and verified brand
+   facts; say so.
 4. **Create** the email once with `create_email`, passing the project and a name (skip for a
    rebuild: write into the named target). Check the returned project. Creation is not idempotent:
    after an uncertain answer, look for the name with `find_content` before trying again. If a
@@ -96,8 +101,9 @@ Read the topic for the current stage, each in its own tool call; do not load the
 6. **Build** in the rules' order of work: general settings, then the skeleton in one call (remove
    what the plan does not need, insert every section), then content section by section with the
    ids from `created`. Set each image's `src` once its URL is hosted and you have looked at it.
-7. **Verify** on `BOTH` screenshots: compare them with the plan and the reference, fix
-   differences with `update`, take fresh screenshots after each fix.
+7. **Verify** the whole email (see [Check the saved email](#check-the-saved-email)): compare it
+   with the plan and the reference, fix differences with `update`, take fresh screenshots after
+   each fix.
 8. **Present** the result (see [Present the result](#present-the-result)).
 
 - Email requirements the user deliberately supplies remain user instructions whether they arrive
@@ -122,8 +128,9 @@ Read the topic for the current stage, each in its own tool call; do not load the
    state is already in the conversation.
 3. `patch_document_state` with only the operations the request needs. One call for a small edit;
    for a larger one, structure first, then content.
-4. Check the result: `BOTH` screenshots for any change to the email's body; for a title or
-   preheader change alone, `get_document_element_state` on `metadata` instead.
+4. [Check the saved email](#check-the-saved-email): the changed elements, and `BOTH` screenshots
+   for any change to the email's body. For a title or preheader change alone, read `metadata` and
+   take no screenshots.
 5. [Present the result](#present-the-result).
 
 - Change only what the request asks for. Leave unrelated text, links, images, settings and
@@ -151,7 +158,8 @@ A translation changes every text of the email and nothing else.
 3. Send `update` operations, one call per section from the top down: text blocks, button and
    menu labels, image `altText`, the title and the preheader. Read the schema parts of the block
    types you change first.
-4. Check the result on `BOTH` screenshots.
+4. [Check the saved email](#check-the-saved-email): every translated element, and `BOTH`
+   screenshots.
 5. [Present the result](#present-the-result).
 
 - Keep merge tags, link URLs, colors, brand and product names as they are.
@@ -167,6 +175,23 @@ together, then `get_document_element_state` only for the elements the question i
 another kind of reference, follow [Email, HTML and image references](reference/inspect-email-references.md).
 Answer with the sections in reading order, their layout, images and links; skip RESOLVE and
 progress updates.
+
+## Check the saved email
+
+Screenshots do not show where a link leads or what hidden text says, so check both the data and
+the look, in the scope of the mode: the whole email after Create or Rebuild, the changed elements
+after Edit, the translated ones after Translate.
+
+- **Data**: read the elements after the last write with `get_document_element_state` and compare
+  with the plan or the request: exact copy and prices, link and button destinations, image `src`
+  and `altText`, merge tags, the unsubscribe link, legal details, the title and the preheader.
+  After adding, moving or removing elements, also read the structure: every intended block is
+  there and nothing else is lost.
+- **Look**: on both screenshots check that images have loaded, text is readable, nothing is
+  clipped, spacing and alignment hold, and headings and buttons fit on mobile.
+
+Fix what differs. If a defect cannot be fixed, name it in the report and do not call the email
+ready to send.
 
 ## Present the result
 
